@@ -270,6 +270,7 @@ def handle_event(
         else:
             raise ApiError(404, "NOT_FOUND", "Route not found.")
 
+        response = _response(status, payload)
         log(
             "request",
             {
@@ -281,7 +282,7 @@ def handle_event(
                 "scopeId": scope_id,
             },
         )
-        return _response(status, payload)
+        return response
     except ApiError as exc:
         log(
             "request",
@@ -296,7 +297,7 @@ def handle_event(
             },
         )
         return _response(exc.status, exc.to_response())
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
         log(
             "request",
             {
@@ -304,6 +305,7 @@ def handle_event(
                 "method": method,
                 "status": 500,
                 "errorCode": "INTERNAL_ERROR",
+                "errorType": type(exc).__name__,
                 "latencyMs": round((time.perf_counter() - started) * 1000, 2),
                 "mode": mode,
                 "scopeId": scope_id,

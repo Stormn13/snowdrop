@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, Iterable
 
 from .errors import ApiError
@@ -86,6 +87,17 @@ def _key_av(pk: str, sk: str) -> dict:
     return {"PK": {"S": pk}, "SK": {"S": sk}}
 
 
+def _normalize_numbers(value: Any) -> Any:
+    """Convert DynamoDB Decimal values into JSON-serializable int/float."""
+    if isinstance(value, Decimal):
+        return int(value) if value == value.to_integral_value() else float(value)
+    if isinstance(value, dict):
+        return {k: _normalize_numbers(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_normalize_numbers(v) for v in value]
+    return value
+
+
 class Store:
     """DynamoDB repository. boto3 is imported lazily so local tests need it not installed."""
 
@@ -118,7 +130,10 @@ class Store:
 
     def _deserialize_item(self, item: dict) -> dict:
         self._ensure()
-        return {k: self._deserializer.deserialize(v) for k, v in item.items()}
+        return {
+            k: _normalize_numbers(self._deserializer.deserialize(v))
+            for k, v in item.items()
+        }
 
     def _serialize_values(self, values: dict | None) -> dict | None:
         if not values:

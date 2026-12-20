@@ -4,6 +4,9 @@ import json
 import logging
 
 LOGGER = logging.getLogger("secret_santa")
+if not logging.getLogger().handlers:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+LOGGER.setLevel(logging.INFO)
 
 ALLOWED_LOG_FIELDS = frozenset(
     {
@@ -18,6 +21,7 @@ ALLOWED_LOG_FIELDS = frozenset(
         "droppedCount",
         "latencyMs",
         "errorCode",
+        "errorType",
         "scopeId",
         "mode",
     }
