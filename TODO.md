@@ -1,129 +1,89 @@
 # TODO — Secret Santa, Sorted
 
-Deadline: **midnight IST, Dec 20, 2026** · Code freeze target: **22:30 IST** · Submission target: **23:30 IST**
+Deadline: **midnight IST, Dec 20, 2026** · Live URL: https://main.d2n9m9y3pc6bsl.amplifyapp.com
 Plan & time boxes: `docs/PLAN.md` · Design: `docs/DESIGN.md` · AWS setup: `docs/AWS_SETUP.md`
 
-## Phase 0 — Design & Readiness (STOP GATE)
+## Phase 0 — Design & Readiness (STOP GATE) — DONE
 
 - [x] Read `Agent.md` fully
-- [x] Write `docs/DESIGN.md` (HLD/LLD, schema, API contract, algorithms, threat model, frontend tree, limits)
-- [x] Write `docs/PLAN.md` (time-boxed milestones, gates, cut list, risks)
-- [x] Write `docs/AWS_SETUP.md` (tools, permissions, console steps, guardrails, approval asks)
-- [x] Write `TODO.md` (this file)
-- [ ] **User approval** of design choices, IaC pick, and AWS readiness
-- [ ] User installs AWS CLI v2 (`aws --version`) and CDK (`cdk --version`)
-- [ ] User authenticates AWS (`aws login` or profile), region `ap-south-1`, `aws sts get-caller-identity` OK
-- [ ] User creates fresh public GitHub repo; remote URL shared
-- [ ] `.gitignore` created (`.env*`, `*.zip`, `node_modules/`, `dist/`, `cdk.out/`, `__pycache__/`, `.pytest_cache/`); no secrets or credentials committed
-- [ ] `git init`, first commit pushed to public repo (single commit on Dec 20 acceptable; or preserve Dec 17–20 dates)
-- [ ] Install dev pytest: `python -m pip install --user pytest`
+- [x] Write `docs/DESIGN.md`, `docs/PLAN.md`, `docs/AWS_SETUP.md`, `TODO.md`
+- [x] User approved design choices, IaC pick, and AWS readiness
+- [x] AWS CLI v2 located + added to user PATH; CDK v2 installed
+- [x] AWS authenticated via `aws login` (account `637113187449`, region `ap-south-1`)
+- [x] Fresh public GitHub repo created: https://github.com/Stormn13/secret-santa-sorted
+- [x] `.gitignore` created; no secrets committed; `git init` + pushes done
+- [x] pytest installed
 
-## Phase 1 (M1) — Engine + Tests (15:40–16:55)
+## Phase 1 (M1) — Engine + Tests — DONE
 
-Files: `backend/src/engine/*.py`, `backend/tests/test_*.py`
+- [x] `engine/model.py` — members, forbidden merge (manual + selected past years, departed ignored), admissibility matrix, invariant validator
+- [x] `engine/solver.py` — randomized Kuhn + 2-switch; `banTwoCycles` MRV backtracking with node budget (`FOUND` / `INFEASIBLE` / `SEARCH_LIMIT`)
+- [x] `engine/ryser.py` — Gray-code Ryser permanent; exact 2-cycle backtracking (n ≤ 8); honest upper-bound/structural labels
+- [x] `engine/decomposition.py` — giver digraph + iterative Tarjan SCC; blind forced/dead counts
+- [x] `engine/feasibility.py` — feasibility, Hall bottleneck (Z_L/Z_R), rule restoration, rule damage, candidate ranking, year option damage
+- [x] `engine/repair.py` — 1-edge splice, shortest alternating BFS skipping locked givers, 2-cycle guard, manual-reset result; full invariant validation
+- [x] Tests: solver, Ryser vs brute force, decomposition vs brute force, repair, feasibility, 140-trial fuzz + random matrix/history fuzz
+- [x] Gate: `python -m pytest backend/tests -q` green (45 tests at M1; 59 total after M2); timing Ryser n=14 ≈ 22 ms; zero AWS imports in `engine/`
 
-- [ ] `engine/model.py`: Member, rules, matrix builder (self-loops, manual exclusions, year-history merge ignoring departed members), `validate_invariants`
-- [ ] `engine/solver.py`: randomized Kuhn DFS + 2-switch refinement
-- [ ] `engine/solver.py`: `banTwoCycles` MRV backtracking (node budget, exhaustive n ≤ 10, `SEARCH_LIMIT` above, verify no 2-cycles)
-- [ ] `engine/ryser.py`: Gray-code Ryser permanent; count modes `EXACT_RYSER` (n ≤ 14), `STRUCTURAL_FALLBACK` (n > 14), exact constrained backtracking (n ≤ 10, 2-cycle), `UPPER_BOUND_RYSER_2CYCLE` label
-- [ ] `engine/decomposition.py`: giver-digraph + iterative Tarjan SCC; `forcedPairCount` (singleton SCC), `deadEdgeCount`; blind counts only; `decompositionMode`
-- [ ] `engine/feasibility.py`: feasibility result, Hall bottleneck (`Z_L`/`Z_R` counts + blind message), rule-restoration toggle search, rule damage ranking, candidate ranking (exact n ≤ 10, structural proxy), all mode labels
-- [ ] `engine/repair.py`: 1-edge splice fast path; shortest alternating BFS skipping locked givers; 2-cycle guard retry loop; `MANUAL_HOST_RESET_REQUIRED` with `lockedEdgesBlocking`; full invariant validation
-- [ ] `backend/tests/test_solver.py`: bijection, no self-loops, no forbidden edges, history merge ignores departed, 2-cycle rule, impossible graphs, deterministic seeds
-- [ ] `backend/tests/test_ryser.py`: Ryser vs brute-force permutation count for n ≤ 7 (incl. derangements `!n`)
-- [ ] `backend/tests/test_decomposition.py`: DM forced/dead vs brute force n ≤ 7; Hall bottleneck vs brute force
-- [ ] `backend/tests/test_repair.py`: splice, minimal BFS flip (non-path edges identical), locked refusal, 2-cycle guard, invariants
-- [ ] `backend/tests/test_fuzz.py`: 100+ randomized trials (n 3..9)
-- [ ] Gate: `python -m pytest backend/tests -q` green; grep confirms zero AWS/boto3 imports in `engine/`; timing check Ryser n=14 < ~1 s
-- [ ] Commit + push
+## Phase 2 (M2) — Backend Handlers + Tests — DONE
 
-## Phase 2 (M2) — Backend Handlers + Tests (16:55–18:05)
+- [x] `handlers/errors.py`, `handlers/logging.py` (whitelisted structured logger), `handlers/auth.py`, `handlers/util.py`
+- [x] `handlers/store.py` — scope/key builders, demo partition guard, DynamoDB transactions (draw/repair/gift-bought/rules/archive/member add-remove), Decimal normalization, lazy boto3
+- [x] `handlers/workspace.py` — create/join/view/rules/wishlist/draw/my-match/gift-bought/dropout/archive/audit/my-rooms
+- [x] `handlers/demo.py` + `seed/demo_seed.py` — 6 members across 6 cities, 4 exclusions, 2024+2025 histories, sample wishlists, TTL
+- [x] `handlers/router.py` — `/v1/*` JWT + `/demo/*` demo dispatch, demo scope input guard, safe error mapping, JSON responses
+- [x] Tests: `test_handlers.py`, `test_privacy.py`, `test_demo_isolation.py` with in-memory `FakeStore`
+- [x] Gate: full pytest green (59 tests), commit + push
 
-Files: `backend/src/handlers/*.py`, `backend/src/seed/demo_seed.py`
+## Phase 3 (M3) — CDK + First AWS Deploy — DONE
 
-- [ ] `handlers/errors.py`: error codes + HTTP status mapping
-- [ ] `handlers/logging.py`: whitelisted structured logger (`eventType`, `route`, `status`, `drawVersion`, `activeCount`, `boughtCount`, `edgesFlipped`, `unaffectedCount`, `droppedCount`, `latencyMs`, `errorCode`, scope id only)
-- [ ] `handlers/store.py`: key builders by scope (`EX#`/`DEMO#`, `SERIES#`/`DEMO_SERIES#`), `assert_demo_key`, DynamoDB reads/queries, draw/repair/gift-bought/archive transactions per DESIGN §2.3, injectable client
-- [ ] `handlers/auth.py`: real caller sub from verified JWT claims only; demo persona validation
-- [ ] `handlers/router.py`: path parsing/dispatch for `/v1/*` and `/demo/*`; JSON responses; error mapping; latency logging; limit errors
-- [ ] `handlers/exchanges.py`: create, join, get ExchangeView, leave/remove (pre-draw), my rooms via GSI1
-- [ ] `handlers/rules.py`: host-only rules update (pre-draw) + fresh analysis
-- [ ] `handlers/wishlist.py`: own wishlist update; privacy enforcement
-- [ ] `handlers/match.py`: my-match (own ASSIGN only + receiver wishlist), gift-bought toggle transaction
-- [ ] `handlers/draw.py`: draw transaction (conditional drawVersion/status/memberCount, N ASSIGN puts, AUDIT put)
-- [ ] `handlers/dropout.py`: dropout repair transaction (locked-edge condition, member status, ASSIGN delete/updates, AUDIT)
-- [ ] `handlers/archive.py`: archive transaction + blind `pastYears` aggregation (`Select=COUNT`)
-- [ ] `handlers/audit.py`: blind audit feed (`limit`)
-- [ ] `handlers/demo.py` + `seed/demo_seed.py`: create session, 6 members across 6 cities (Host = Aarav · Delhi), 4 exclusions, 2024+2025 histories, wishlist samples, TTL on every demo item
-- [ ] `backend/tests/test_handlers.py`: route contract statuses (400/403/404/409/422), conditional conflicts → 409, host/blind response keys
-- [ ] `backend/tests/test_privacy.py`: no `receiverSub`/pair keys in host/audit responses; logger whitelist enforced
-- [ ] `backend/tests/test_demo_isolation.py`: non-`DEMO#` keys and `EX#`/`SERIES#` identifiers → 403
-- [ ] Gate: full pytest green; commit + push
+- [x] CDK stack `SecretSantaStack` (`infra/`): DynamoDB `secret-santa-main` + GSI1 + TTL; Cognito pool + client; HTTP API + JWT authorizer + explicit-method routes + CORS + throttled `$default` stage; Lambda `secret-santa-api` python3.13 arm64 256MB 15s; Amplify app `secret-santa-sorted` + `main` branch + SPA 200 rule
+- [x] `cdk bootstrap aws://637113187449/ap-south-1` (CDKToolkit)
+- [x] `cdk deploy SecretSantaStack` succeeded; outputs saved to gitignored `infra/outputs.json`
+- [x] Live fixes: DynamoDB Decimal → int/float JSON normalization; logging level INFO + response-before-log; explicit CORS methods (no `ANY`) so preflight works
+- [x] Gate: `POST /demo/sessions` 201, `GET /v1/me` no token 401, CloudWatch structured logs, DynamoDB demo keys + TTL verified
 
-## Phase 3 (M3) — CDK + First AWS Deploy (18:05–19:00)
+## Phase 4 (M4) — Frontend — DONE
 
-Files: `infra/*`, `scripts/smoke.ps1` (initial)
+- [x] Vite React TS + Tailwind v4 + react-router; dark winter theme (slate/charcoal, pine green, amber/gold)
+- [x] `lib/api.ts`, `lib/authClient.ts` (direct Cognito IDP calls), `AuthContext`, `lib/types.ts`, `lib/workspaceApi.ts`
+- [x] Landing page with Try Demo / Sign In CTAs and 5 promises
+- [x] Auth page (sign in / sign up / confirm / resend)
+- [x] My Rooms (GSI1 rooms, create modal, join by ID/link) + `/app/join/:exchangeId`
+- [x] Workspace shell with demo banner, persona switcher (host first), header badges, tabs
+- [x] SetupView: roster, exclusion editor (mutual option), year toggles with live impact, banTwoCycles, feasibility badge, math panel (counts, bottleneck/restorations, rule damage, candidate rules with quick-add, forced/dead)
+- [x] WishlistView (private wishlist + city/shipping), MatchView (route arrow, receiver wishlist, bought toggle, reassigned notice, inference tooltip), HostView (lock & draw, dropout repair incl. locked-edge error, archive, blind audit feed)
+- [x] Polish: pluralization, grammar, persona ordering, candidate quick-add; build green
+- [x] Browser verification (Playwright): full demo flow incl. year toggle, draw, match card, bought toggle, locked-edge 422 refusal, successful repair, archive; real Cognito sign-in + My Rooms + workspace
 
-- [ ] Scaffold `infra/` (CDK v2 TypeScript, `aws-cdk-lib`, `aws-cdk`); add `backend/src` asset with `handlers.router.handler`
-- [ ] Stack: DynamoDB `secret-santa-main` (PK/SK, GSI1 keys-only, TTL `ttl`, RETAIN)
-- [ ] Stack: Cognito user pool (email sign-up) + public app client (`ALLOW_USER_PASSWORD_AUTH`, `ALLOW_REFRESH_TOKEN_AUTH`, 60m access/id, 7d refresh)
-- [ ] Stack: HTTP API with `ANY /v1/{proxy+}` + JWT authorizer (issuer + audience), `ANY /demo/{proxy+}` (no auth), CORS (localhost:5173 + Amplify origin token, `x-demo-persona`), stage throttling 20 rps / 40 burst
-- [ ] Stack: Lambda `secret-santa-api` python3.13 arm64 256MB 15s, no reserved/provisioned concurrency, env vars, log group 7d retention
-- [ ] Stack: Amplify app `secret-santa-sorted` + `main` branch (manual deploy) + SPA 200 rewrite regex
-- [ ] Outputs: ApiUrl, UserPoolId, UserPoolClientId, AmplifyAppId, AmplifyDefaultDomain, TableName → save to `infra/outputs.json`
-- [ ] `cdk bootstrap aws://<ACCOUNT_ID>/ap-south-1`
-- [ ] `cdk synth` clean
-- [ ] `cdk deploy SecretSantaStack --require-approval never` succeeds
-- [ ] Smoke: `POST /demo/sessions` → 201; `GET /v1/me` no token → 401; CloudWatch logs only whitelisted fields
-- [ ] Gate: commit + push
+## Phase 5 (M5) — Live Deploy + E2E Smoke + Cloud Audit — DONE
 
-## Phase 4 (M4) — Frontend (19:00–21:00)
+- [x] `scripts/seed-cognito-users.ps1` created 3 admin-confirmed test users (temp passwords printed once, not committed)
+- [x] `scripts/deploy-frontend.ps1` — builds with CDK outputs, forward-slash zip (PS 5.1 fix), Amplify create/upload/start/poll; live at https://main.d2n9m9y3pc6bsl.amplifyapp.com
+- [x] Live URL checks: `/`, `/demo/...` deep links return app shell; JS/CSS assets 200
+- [x] `scripts/smoke.py` + `scripts/smoke.ps1` — 150 checks green across demo + real mode; DynamoDB scan: all demo items TTL, real items none, only expected key prefixes; CloudWatch audit: 98 records, whitelisted keys, zero sensitive markers
+- [x] Backend + frontend redeployed after final code polish
 
-Files: `frontend/**`
+## Phase 6 (M6) — README, Write-Up, Video — PARTIAL
 
-- [ ] Scaffold Vite React TS + Tailwind v4 + react-router; theme tokens (slate/charcoal, pine green, amber/gold; typography); responsive dark-winter layout
-- [ ] `lib/api.ts`: fetch wrappers, error normalization, auth/demo header injection
-- [ ] `lib/authClient.ts`: direct Cognito IDP calls (SignUp, ConfirmSignUp, InitiateAuth USER_PASSWORD_AUTH / REFRESH_TOKEN_AUTH), sessionStorage tokens, refresh-before-expiry
-- [ ] `AuthContext` + `/auth` (sign in / sign up / confirm)
-- [ ] `DemoContext` + `/demo/:sessionId` layout: persistent sandbox banner, persona switcher
-- [ ] `LandingPage`: pitch, zero-leak promises, `Try Demo Sandbox` (POST session → workspace), `Sign In / Create Account`
-- [ ] `MyRoomsPage`: GSI-backed room list, Create exchange modal (name, budgetInr, shipByDate, banTwoCycles, optional seriesId), join by ID
-- [ ] `WorkspacePage` + `ExchangeHeader` + `NavTabs` (setup, wishlist, match, host)
-- [ ] `SetupView`: RosterCard, ExclusionEditor (+ mutual add), YearToggleList with pair counts, BanTwoCyclesToggle, FeasibilityBadge, MathPanel (count + mode chips, bottleneck, rule damage, candidate rules, forced/dead counts + tooltips)
-- [ ] `WishlistView`: PrivacyNote, wishlist items editor, shipping note/address, save
-- [ ] `MatchView`: MatchCard (receiver, route arrow, budget, wishlist read-only, bought toggle, reassigned notice, inference tooltip), pre-draw EmptyState
-- [ ] `HostView`: DrawPanel (confirm, impossibility/409 handling), DropoutPanel (member select, repair metrics, locked-edge alert), ArchivePanel, AuditFeed
-- [ ] Loading/error/empty states; 403/409/422 handling; demo persona switch refetch
-- [ ] `npm run build` green with deployed env vars
-- [ ] Local manual walkthrough (demo full flow + real sign-in)
-- [ ] Gate: commit + push
+- [x] `README.md`: overview, live URL, architecture, layout, setup, API summary, privacy notes, limitations
+- [x] `docs/WRITEUP.md`: problem, architecture, AWS fit, zero-leak design, verification, honest caveats, AI coding tools used
+- [x] `docs/VIDEO_SCRIPT.md`: under-3-minute script with visible AWS segments
+- [x] `frontend/amplify.yml` for optional GitHub-connected hosting
+- [ ] Record demo video (< 3 min, visibly show AWS) and upload public/unlisted
+- [ ] Add video URL to `README.md` and `docs/WRITEUP.md` (or submission form)
 
-## Phase 5 (M5) — Live Deploy + E2E Smoke + Log Audit (21:00–21:35)
+## Phase 7 — Final Verification & Submission — PENDING USER
 
-Files: `scripts/deploy-frontend.ps1`, `scripts/seed-cognito-users.ps1`, `scripts/smoke.ps1`
+- [ ] Re-run live smoke (`scripts/smoke.ps1` with seeded creds) after any final change
+- [ ] Fresh incognito check of live URL + Try Demo Sandbox
+- [ ] Confirm repo public; secret scan clean
+- [ ] Record + upload video; add link to README/write-up
+- [ ] Submit repo URL, live AWS URL, video URL, write-up (well before midnight IST)
+- [ ] Optional (ask before any destructive action): clear smoke-test `Smoke Exchange` rooms under `santa.host@example.com`
 
-- [ ] `seed-cognito-users.ps1`: create + admin-confirm 2–3 test accounts, print temp passwords once (not persisted)
-- [ ] `deploy-frontend.ps1`: build with CDK outputs, zip `dist`, Amplify create-deployment/upload/start-deployment/poll, verify
-- [ ] Live URL checks: `/` 200; SPA asset 200; direct `/demo` 200 (rewrite works)
-- [ ] `smoke.ps1` full: demo create → rules toggle (math changes) → draw → my-match → wishlist privacy negative → gift-bought → dropout repair (incl. locked-edge case) → archive → audit; real mode sign-in → create → join → draw; 401/403 negative cases; host response key scan
-- [ ] CloudWatch zero-leak audit: no receiverSub/pairs/wishlists/addresses/emails in logs
-- [ ] Verify one demo item has `ttl` via AWS CLI; verify DEMO# keys only for demo; EX# keys only via real mode
-- [ ] Gate: all green; commit + push
+## Notes / Follow-ups
 
-## Phase 6 (M6) — README, Write-Up, Video (21:35–22:30)
-
-- [ ] `README.md`: overview, live URL, architecture, local dev, deploy, tests, limits, screenshots/GIF if time
-- [ ] `docs/WRITEUP.md`: problem, architecture, AWS services & where they fit, zero-leak design, honest caveats (reassignment inference, 2-cycle counting limits, structural fallback >14, demo TTL, host cannot leave, seriesId sharing), **every AI coding tool used**
-- [ ] Demo video script: under 3 min; **visibly show AWS** (console/CLI: DynamoDB items, Lambda, CloudWatch, Cognito, API GW, Amplify) + full demo flow
-- [ ] Record, upload public/unlisted, verify link in incognito
-- [ ] Final README links (live URL + video); repo public; commit dates Dec 17–20
-- [ ] Gate: commit + push
-
-## Phase 7 — Freeze & Submit (22:30–23:30)
-
-- [ ] **CODE FREEZE 22:30** (only demo-blocking fixes after)
-- [ ] Re-run `scripts/smoke.ps1` from live URL
-- [ ] Fresh incognito test of `/` and `/demo` full flow
-- [ ] Secret scan of repo (`git grep` for keys/passwords/tokens); confirm `.env` absent from history
-- [ ] Confirm AWS resources in `ap-south-1` all under `secret-santa-*`; no reserved/provisioned concurrency
-- [ ] Submit: repo URL, live AWS URL, video URL, write-up; confirm receipt with 30 min buffer before midnight
+- Live URLs: app `https://main.d2n9m9y3pc6bsl.amplifyapp.com`, API `https://gi4n1rft4j.execute-api.ap-south-1.amazonaws.com`.
+- Seeded test users: `santa.host@example.com`, `santa.friend1@example.com`, `santa.friend2@example.com` (passwords printed once during seeding; not in repo — rerun `scripts/seed-cognito-users.ps1` to reset).
+- Legacy CloudWatch streams from earlier debug deploys remain until 7-day retention expires; current-run logs pass the zero-leak audit.
