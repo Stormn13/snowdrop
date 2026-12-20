@@ -110,18 +110,18 @@ export default function MyRoomsPage({ initialJoinId = "" }: { initialJoinId?: st
 
   return (
     <div className="page">
-      <div className="spread" style={{ marginBottom: 20 }}>
+      <div className="spread" style={{ marginBottom: 24, alignItems: "flex-end" }}>
         <div>
-          <div className="eyebrow">Real Mode</div>
-          <h1 className="font-display" style={{ fontSize: 30, margin: "4px 0 0" }}>
-            My Rooms
+          <div className="eyebrow">Real mode</div>
+          <h1 style={{ fontSize: 34, margin: "4px 0 0", letterSpacing: "-0.025em" }}>
+            My rooms
           </h1>
           <p className="muted" style={{ margin: "4px 0 0" }}>
             Signed in as {session?.email || data?.email}. Hosts participate blindly too.
           </p>
         </div>
         <button className="btn btn-primary" onClick={() => setCreateOpen(true)}>
-          + Create Exchange
+          + Create exchange
         </button>
       </div>
 
@@ -140,41 +140,41 @@ export default function MyRoomsPage({ initialJoinId = "" }: { initialJoinId?: st
               </button>
             </EmptyState>
           ) : (
-            <div className="grid-2">
+            <div className="panel-list">
               {data?.rooms.map((room) => (
                 <Link
                   key={room.exchangeId}
                   to={`/app/ex/${room.exchangeId}/setup`}
-                  className="card"
-                  style={{ display: "block" }}
+                  className="room-row"
                 >
-                  <div className="spread" style={{ marginBottom: 10 }}>
-                    <h2 className="font-display" style={{ fontSize: 19 }}>
-                      {room.name}
-                    </h2>
-                    <StatusPill status={room.status} />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="row-wrap" style={{ gap: 10 }}>
+                      <span style={{ fontWeight: 500, fontSize: 16 }}>{room.name}</span>
+                      {room.isHost ? <span className="badge">Host</span> : null}
+                    </div>
+                    <div className="tiny mono" style={{ marginTop: 2 }}>
+                      {room.exchangeId}
+                    </div>
                   </div>
-                  <div className="row-wrap">
-                    {room.isHost ? <span className="badge badge-amber">HOST</span> : null}
+                  <div className="row-wrap" style={{ gap: 16, justifyContent: "flex-end" }}>
                     <span className="badge">
                       {room.memberCount} member{room.memberCount === 1 ? "" : "s"}
                     </span>
                     <span className="badge">
                       {room.boughtCount} gift{room.boughtCount === 1 ? "" : "s"} bought
                     </span>
+                    <StatusPill status={room.status} />
                   </div>
-                  <p className="tiny mono" style={{ margin: "12px 0 0" }}>
-                    ID: {room.exchangeId}
-                  </p>
                 </Link>
               ))}
             </div>
           )}
 
           <div className="card">
-            <h3 className="font-display">Join an exchange</h3>
+            <h3>Join an exchange</h3>
             <p className="tiny" style={{ marginTop: 4 }}>
-              Paste an exchange ID (or invite link ending in <span className="mono">/app/ex/&lt;id&gt;</span>).
+              Paste an exchange ID or an invite link ending in{" "}
+              <span className="mono">/app/ex/&lt;id&gt;</span>.
             </p>
             <form onSubmit={handleJoin} className="stack" style={{ gap: 12, marginTop: 12 }}>
               <ErrorBanner message={joinError} />
@@ -215,7 +215,7 @@ export default function MyRoomsPage({ initialJoinId = "" }: { initialJoinId?: st
                 />
                 <button className="btn" type="submit" disabled={joining}>
                   {joining ? <Spinner /> : null}
-                  {joining ? "Joining…" : "Join Exchange"}
+                  {joining ? "Joining…" : "Join exchange"}
                 </button>
               </div>
             </form>
@@ -323,7 +323,7 @@ export default function MyRoomsPage({ initialJoinId = "" }: { initialJoinId?: st
             </button>
             <button className="btn btn-primary" type="submit" disabled={creating}>
               {creating ? <Spinner /> : null}
-              {creating ? "Creating…" : "Create Exchange"}
+              {creating ? "Creating…" : "Create exchange"}
             </button>
           </div>
         </form>

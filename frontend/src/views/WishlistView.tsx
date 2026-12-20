@@ -93,8 +93,10 @@ export default function WishlistView({ exchange, api, onSaved }: WishlistViewPro
       <div className="card">
         <div className="spread" style={{ marginBottom: 10 }}>
           <div>
-            <h3 className="font-display">My private wishlist</h3>
-            <div className="tiny">A few ideas make your Secret Santa’s life easier.</div>
+            <h3>My private wishlist</h3>
+            <div className="tiny" style={{ marginTop: 2 }}>
+              A few ideas make your Secret Santa’s life easier
+            </div>
           </div>
           <Badge tone="pine">Only your Secret Santa sees this</Badge>
         </div>
@@ -155,8 +157,8 @@ export default function WishlistView({ exchange, api, onSaved }: WishlistViewPro
       </div>
 
       <div className="card">
-        <h3 className="font-display" style={{ marginBottom: 10 }}>
-          City & shipping note
+        <h3 style={{ marginBottom: 12 }}>
+          City and shipping
         </h3>
         <div className="stack" style={{ gap: 12 }}>
           <div className="field">

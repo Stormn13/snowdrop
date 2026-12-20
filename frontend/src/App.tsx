@@ -31,30 +31,45 @@ function Topbar() {
   return (
     <header className="topbar">
       <div className="shell topbar-inner">
-        <Link to="/" className="brand">
-          <span className="brand-mark">✦</span>
-          <span>
-            Secret Santa, <span style={{ color: "var(--pine-bright)" }}>Sorted</span>
+        <Link to="/" className="brand" aria-label="Secret Santa, Sorted home">
+          <span className="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <path d="M2.5 6h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path
+                d="M10.5 3l3 3-3 3"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path d="M17.5 14h-11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path
+                d="M9.5 11l-3 3 3 3"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>
+          <span>Secret Santa, Sorted</span>
         </Link>
         <div className="topbar-actions">
-          {inDemo ? <span className="badge badge-amber">DEMO SANDBOX</span> : null}
+          {inDemo ? <span className="badge status-dot">Sandbox</span> : null}
           <button
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-            aria-label="Toggle light or dark theme"
+            aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
           >
-            {theme === "light" ? "Dark mode" : "Light mode"}
+            {theme === "light" ? "Dark" : "Light"}
           </button>
           {session ? (
             <>
               <Link to="/app" className="btn btn-ghost btn-sm">
-                My Rooms
+                My rooms
               </Link>
-              <span className="tiny" style={{ maxWidth: 190, overflow: "hidden", textOverflow: "ellipsis" }}>
-                {session.email}
-              </span>
+              <span className="topbar-user">{session.email}</span>
               <button
                 type="button"
                 className="btn btn-sm"
@@ -63,12 +78,12 @@ function Topbar() {
                   navigate("/");
                 }}
               >
-                Sign Out
+                Sign out
               </button>
             </>
           ) : (
             <Link to="/auth" className="btn btn-sm">
-              Sign In
+              Sign in
             </Link>
           )}
         </div>

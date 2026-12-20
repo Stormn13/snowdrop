@@ -158,9 +158,9 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
 
   return (
     <div className="stack fade-in">
-      <div className="banner banner-amber">
-        <strong>Host Control & Blind Audit.</strong> You can lock, repair and archive — but there is
-        no screen, route or log that reveals a giver→receiver pair. You participate blindly too.
+      <div className="banner">
+        <strong>Host controls.</strong> Lock, repair and archive — no screen, route or log reveals a
+        giver-to-receiver pair. You participate blindly too.
       </div>
 
       <ErrorBanner message={error} />
@@ -169,7 +169,7 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
       <div className="grid-2" style={{ alignItems: "start" }}>
         <div className="card">
           <div className="spread" style={{ marginBottom: 10 }}>
-            <h3 className="font-display">Lock & Draw</h3>
+            <h3>Lock and draw</h3>
             <Badge tone={exchange.status === "OPEN" ? "amber" : "pine"}>
               {exchange.status === "OPEN" ? "Pre-draw" : `Drawn · v${exchange.drawVersion}`}
             </Badge>
@@ -202,19 +202,18 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
                 </div>
               ) : (
                 <div className="tiny">
-                  The draw solves a valid bijection respecting every manual exclusion, checked year
-                  and the 2-cycle rule, then commits assignments + a blind audit row in one
-                  conditional DynamoDB transaction.
+                  Commits a valid bijection and a blind audit row in one conditional DynamoDB
+                  transaction. Rules lock after drawing.
                 </div>
               )}
               <div className="row-wrap">
                 <button
-                  className="btn btn-amber"
+                  className="btn btn-primary"
                   onClick={handleDraw}
                   disabled={busyAction !== null || feasible === false}
                 >
                   {busyAction === "draw" ? <Spinner /> : null}
-                  {busyAction === "draw" ? "Drawing…" : "Lock & Draw"}
+                  {busyAction === "draw" ? "Drawing…" : "Lock & draw"}
                 </button>
                 {exchange.memberCount < 3 ? (
                   <span className="tiny">At least 3 active members are required.</span>
@@ -237,13 +236,12 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
         </div>
 
         <div className="card">
-          <h3 className="font-display" style={{ marginBottom: 4 }}>
-            Late dropout → repair
+          <h3 style={{ marginBottom: 4 }}>
+            Late dropout repair
           </h3>
           <div className="tiny" style={{ marginBottom: 12 }}>
-            Fast path flips one edge when possible; otherwise the shortest alternating path avoids
-            every locked (gift-bought) assignment. If locks block a safe repair, nothing is
-            written.
+            Flips one edge when possible; otherwise the shortest alternating path skips every locked
+            (gift-bought) assignment. If locks block a safe repair, nothing is written.
           </div>
           {exchange.status !== "DRAWN" ? (
             <div className="tiny">Available after the draw is locked.</div>
@@ -259,7 +257,7 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
                   onChange={(e) => setDropoutSub(e.target.value)}
                   aria-label="Member dropping out"
                 >
-                  <option value="">Select member…</option>
+                  <option value="">Select member</option>
                   {droppable.map((m) => (
                     <option key={m.sub} value={m.sub}>
                       {m.displayName} · {m.city || "—"}
@@ -272,7 +270,7 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
                   disabled={busyAction !== null || !dropoutSub}
                 >
                   {busyAction === "dropout" ? <Spinner /> : null}
-                  {busyAction === "dropout" ? "Repairing…" : "Mark Dropped Out → Repair"}
+                  {busyAction === "dropout" ? "Repairing…" : "Mark dropped out → repair"}
                 </button>
               </div>
               <div className="tiny">
@@ -287,10 +285,10 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
       <div className="card">
         <div className="spread" style={{ marginBottom: 10 }}>
           <div>
-            <h3 className="font-display">Archive run to series history</h3>
+            <h3>Archive run</h3>
             <div className="tiny">
-              Stores pairings server-side for future year exclusions. The response is blind: year +
-              pair count only.
+              Stores pairings server-side for future year exclusions. The response is blind: year
+              and pair count only.
             </div>
           </div>
         </div>
@@ -315,7 +313,7 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
             <div style={{ alignSelf: "flex-end" }}>
               <button className="btn" onClick={handleArchive} disabled={busyAction !== null}>
                 {busyAction === "archive" ? <Spinner /> : null}
-                {busyAction === "archive" ? "Archiving…" : "Archive Run"}
+                {busyAction === "archive" ? "Archiving…" : "Archive run"}
               </button>
             </div>
             <div style={{ alignSelf: "flex-end" }} className="tiny">
@@ -337,10 +335,10 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
       <div className="card">
         <div className="spread" style={{ marginBottom: 8 }}>
           <div>
-            <h3 className="font-display">Blind Audit Feed</h3>
+            <h3>Blind audit</h3>
             <div className="tiny">
-              drawVersion · timestamp · active/bought counts · edges flipped · unaffected count —
-              zero name pairs ever.
+              Draw version, timestamp, active and bought counts, edges flipped and unaffected count.
+              No name pairs.
             </div>
           </div>
           <button className="btn btn-sm" onClick={() => void loadAudit()} disabled={auditLoading}>

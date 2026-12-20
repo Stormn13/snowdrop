@@ -50,15 +50,15 @@ export function Badge({
 }
 
 export function StatusPill({ status }: { status: string }) {
-  if (status === "DRAWN") return <Badge tone="pine">DRAW LOCKED</Badge>;
-  if (status === "OPEN") return <Badge tone="amber">OPEN — PRE-DRAW</Badge>;
-  return <Badge>{status}</Badge>;
+  if (status === "DRAWN") return <span className="badge badge-pine status-dot">Draw locked</span>;
+  if (status === "OPEN") return <span className="badge status-dot">Open</span>;
+  return <span className="badge status-dot">{status}</span>;
 }
 
 export function FeasibilityBadge({ feasible }: { feasible: boolean | null }) {
-  if (feasible === true) return <Badge tone="pine">VALID DRAW POSSIBLE</Badge>;
-  if (feasible === false) return <Badge tone="danger">IMPOSSIBLE</Badge>;
-  return <Badge tone="amber">UNDETERMINED</Badge>;
+  if (feasible === true) return <span className="badge badge-pine status-dot">Valid draw possible</span>;
+  if (feasible === false) return <span className="badge badge-danger status-dot">Impossible</span>;
+  return <span className="badge badge-amber status-dot">Undetermined</span>;
 }
 
 export function EmptyState({
@@ -93,29 +93,15 @@ export function Modal({
   if (!open) return null;
   return (
     <div
+      className="modal-overlay"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(3, 6, 12, 0.72)",
-        backdropFilter: "blur(4px)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 18,
-        zIndex: 80,
-      }}
     >
-      <div
-        className="card fade-in"
-        onClick={(e) => e.stopPropagation()}
-        style={{ width: "100%", maxWidth: 520, maxHeight: "90vh", overflowY: "auto" }}
-      >
-        <div className="spread" style={{ marginBottom: 14 }}>
-          <h2>{title}</h2>
+      <div className="modal-panel fade-in" onClick={(e) => e.stopPropagation()}>
+        <div className="spread" style={{ marginBottom: 16 }}>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>{title}</h2>
           <button className="btn btn-ghost btn-sm" onClick={onClose} type="button">
             Close
           </button>
@@ -167,11 +153,11 @@ export function rankingModeLabel(mode: string | undefined): string {
 export function eventLabel(eventType: string): string {
   switch (eventType) {
     case "DRAW":
-      return "Lock & Draw";
+      return "Lock & draw";
     case "REPAIR":
-      return "Dropout Repair";
+      return "Dropout repair";
     case "ARCHIVE":
-      return "Archive Run";
+      return "Archive run";
     default:
       return eventType;
   }

@@ -68,36 +68,34 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="page" style={{ maxWidth: 520, margin: "0 auto" }}>
-      <div className="card fade-in">
-        <div className="card-label">Real Mode · Cognito JWT</div>
-        <h1 className="font-display" style={{ fontSize: 28, margin: "8px 0 6px" }}>
-          {mode === "signin"
-            ? "Welcome back"
-            : mode === "signup"
-              ? "Create your account"
-              : "Verify your email"}
+    <div className="page" style={{ maxWidth: 440, margin: "0 auto" }}>
+      <div className="card fade-in" style={{ padding: 28 }}>
+        <div className="card-label">Real mode</div>
+        <h1 style={{ fontSize: 30, margin: "6px 0 8px", letterSpacing: "-0.025em" }}>
+          {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Verify email"}
         </h1>
-        <p className="muted" style={{ marginTop: 0, marginBottom: 18 }}>
+        <p className="muted" style={{ marginTop: 0, marginBottom: 20 }}>
           {mode === "confirm"
             ? "Enter the code from your inbox. We’ll confirm the account and sign you in."
-            : "Sign in to create or join real Secret Santa exchanges. Hosts stay blind too."}
+            : mode === "signup"
+              ? "Create an account with your email. We’ll send a verification code."
+              : "Sign in to create or join real exchanges. Hosts stay blind too."}
         </p>
 
-        <div className="tabs" style={{ marginBottom: 18 }}>
+        <div className="tabs" style={{ marginBottom: 20 }}>
           <button
             type="button"
             className={`tab ${mode === "signin" ? "tab-active" : ""}`}
             onClick={() => switchMode("signin")}
           >
-            Sign In
+            Sign in
           </button>
           <button
             type="button"
             className={`tab ${mode === "signup" ? "tab-active" : ""}`}
             onClick={() => switchMode("signup")}
           >
-            Create Account
+            Create account
           </button>
         </div>
 
@@ -156,15 +154,15 @@ export default function AuthPage() {
                 />
               </div>
             ) : null}
-            <button className="btn btn-primary" type="submit" disabled={busy}>
+            <button className="btn btn-primary" type="submit" disabled={busy} style={{ width: "100%" }}>
               {busy ? <Spinner /> : null}
               {busy
                 ? "Working…"
                 : mode === "signin"
-                  ? "Sign In"
+                  ? "Sign in"
                   : mode === "signup"
-                    ? "Create Account"
-                    : "Verify & Sign In"}
+                    ? "Create account"
+                    : "Verify and sign in"}
             </button>
           </form>
           {mode === "confirm" ? (
@@ -176,7 +174,7 @@ export default function AuthPage() {
       </div>
       <p className="tiny" style={{ textAlign: "center", marginTop: 16 }}>
         Just exploring? The{" "}
-        <Link to="/" style={{ color: "var(--amber-bright)", fontWeight: 600 }}>
+        <Link to="/" style={{ color: "var(--accent)", fontWeight: 500 }}>
           demo sandbox
         </Link>{" "}
         needs no account.

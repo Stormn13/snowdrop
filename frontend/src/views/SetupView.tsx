@@ -25,20 +25,19 @@ function MemberAvatar({ name, host }: { name: string; host?: boolean }) {
   return (
     <span
       style={{
-        width: 34,
-        height: 34,
+        width: 36,
+        height: 36,
         borderRadius: 10,
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
         fontSize: 12,
-        fontWeight: 700,
+        fontWeight: 500,
+        letterSpacing: "0.02em",
         flexShrink: 0,
-        background: host
-          ? "linear-gradient(145deg, rgba(226,180,92,0.34), rgba(226,180,92,0.12))"
-          : "linear-gradient(145deg, rgba(47,143,116,0.4), rgba(47,143,116,0.14))",
-        border: "1px solid var(--line-strong)",
-        color: host ? "var(--amber-bright)" : "var(--pine-bright)",
+        background: host ? "var(--accent-soft)" : "var(--surface-3)",
+        border: "1px solid var(--line)",
+        color: host ? "var(--accent)" : "var(--secondary)",
       }}
     >
       {initials(name)}
@@ -141,7 +140,7 @@ export default function SetupView({ exchange, mode, api, onExchange, onRefresh }
             <Badge>{exchange.memberCount} active</Badge>
           </div>
           <div className="tiny" style={{ marginBottom: 8 }}>
-            Members across cities. City is used for the route arrow on match cards.
+            Members across cities
           </div>
           {exchange.members.map((m) => (
             <div className="list-row" key={m.sub}>
@@ -486,7 +485,7 @@ function MathPanel({
                       : " → restores feasibility"}
                   </span>
                   <button
-                    className="btn btn-sm btn-amber"
+                    className="btn btn-sm"
                     disabled={ruleBusy}
                     onClick={() => onRemoveRestorable(r)}
                   >
@@ -505,7 +504,7 @@ function MathPanel({
 
       <div className="stat-grid" style={{ marginBottom: 16 }}>
         <div className="stat">
-          <div className="stat-value" style={{ color: "var(--pine-bright)" }}>
+          <div className="stat-value">
             {formatNumber(validDrawCount)}
           </div>
           <div className="stat-label">

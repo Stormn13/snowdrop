@@ -192,25 +192,14 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
   );
 
   return (
-    <div className="page" style={{ paddingTop: 20 }}>
+    <div className="page">
       {mode === "demo" ? (
-        <div
-          className="banner banner-amber fade-in"
-          style={{
-            marginBottom: 16,
-            display: "flex",
-            justifyContent: "space-between",
-            gap: 10,
-            flexWrap: "wrap",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ fontWeight: 800, letterSpacing: "0.06em" }}>
-            SANDBOX DEMO — Not for real Secret Santa runs
+        <div className="banner demo-note fade-in">
+          <span className="row" style={{ gap: 8 }}>
+            <span className="dot" />
+            <strong>Sandbox demo — not for real Secret Santa runs</strong>
           </span>
-          <span className="tiny" style={{ color: "inherit" }}>
-            Same Lambda engine + DynamoDB · isolated DEMO# keys · auto-expires in ~2h
-          </span>
+          <span className="tiny">Same engine and table · isolated DEMO# keys · 2-hour TTL</span>
         </div>
       ) : null}
 
@@ -221,7 +210,7 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
           <ErrorBanner message={error} />
           <div className="row-wrap">
             <Link to={mode === "real" ? "/app" : "/"} className="btn btn-sm">
-              {mode === "real" ? "← My Rooms" : "← Home"}
+              {mode === "real" ? "← My rooms" : "← Home"}
             </Link>
             <button className="btn btn-sm" onClick={() => setTick((t) => t + 1)}>
               Retry
@@ -233,125 +222,94 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
           {mode === "real" ? (
             <div>
               <Link to="/app" className="btn btn-ghost btn-sm">
-                ← My Rooms
+                ← My rooms
               </Link>
             </div>
           ) : null}
 
-          <div className="card" style={{ padding: "18px 20px" }}>
-            <div className="spread" style={{ alignItems: "flex-start" }}>
-              <div style={{ minWidth: 0 }}>
-                <div className="card-label" style={{ marginBottom: 4 }}>
-                  {mode === "demo" ? "Demo exchange" : "Exchange"}
-                </div>
-                <h1 className="font-display" style={{ fontSize: 26, margin: 0 }}>
-                  {exchange.name}
-                </h1>
-                <div className="row-wrap" style={{ marginTop: 10 }}>
-                  <StatusPill status={exchange.status} />
-                  <span className="badge badge-amber">Budget cap {formatInr(exchange.budgetInr)}</span>
-                  <span className="badge">Ship by {exchange.shipByDate}</span>
-                  <span className="badge">
-                    {exchange.memberCount} member{exchange.memberCount === 1 ? "" : "s"}
-                  </span>
-                  <span className="badge">
-                    {exchange.boughtCount} gift{exchange.boughtCount === 1 ? "" : "s"} bought
-                  </span>
-                  <span className="chip">drawVersion {exchange.drawVersion}</span>
-                </div>
-              </div>
-              <div className="stack" style={{ gap: 8, alignItems: "flex-end" }}>
-                <button
-                  className="btn btn-sm"
-                  onClick={() => void refreshExchange()}
-                  disabled={loading}
-                >
-                  {loading ? <Spinner /> : null} Refresh
-                </button>
+          <header className="room-header">
+            <div style={{ minWidth: 0 }}>
+              <div className="card-label">{mode === "demo" ? "Demo exchange" : "Exchange"}</div>
+              <h1>{exchange.name}</h1>
+              <div className="room-meta">
+                <StatusPill status={exchange.status} />
+                <span>Budget cap {formatInr(exchange.budgetInr)}</span>
+                <span>Ship by {exchange.shipByDate}</span>
+                <span>
+                  {exchange.memberCount} member{exchange.memberCount === 1 ? "" : "s"}
+                </span>
+                <span>
+                  {exchange.boughtCount} gift{exchange.boughtCount === 1 ? "" : "s"} bought
+                </span>
+                <span className="mono">v{exchange.drawVersion}</span>
               </div>
             </div>
-          </div>
+            <button
+              className="btn btn-sm"
+              onClick={() => void refreshExchange()}
+              disabled={loading}
+            >
+              {loading ? <Spinner /> : null} Refresh
+            </button>
+          </header>
 
           {mode === "demo" && personaOptions.length > 0 ? (
-            <div
-              className="card-soft"
-              role="group"
-              aria-label="Demo persona switcher"
-              style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "10px 12px" }}
-            >
-              <span className="label" style={{ marginRight: 4 }}>
-                Viewing as
-              </span>
-              {personaOptions.map((m) => {
-                const active = m.sub === persona;
-                return (
-                  <button
-                    key={m.sub}
-                    type="button"
-                    className={`btn btn-sm ${active ? "btn-primary" : ""}`}
-                    aria-pressed={active}
-                    onClick={() => switchPersona(m.sub)}
-                  >
-                    {m.isHost
-                      ? `Host · ${m.displayName}${m.city ? ` (${m.city})` : ""}`
-                      : `${m.displayName}${m.city ? ` · ${m.city}` : ""}`}
-                  </button>
-                );
-              })}
+            <div className="row-wrap" style={{ gap: 12 }}>
+              <span className="label">Viewing as</span>
+              <div className="segmented" role="group" aria-label="Demo persona switcher">
+                {personaOptions.map((m) => {
+                  const active = m.sub === persona;
+                  return (
+                    <button
+                      key={m.sub}
+                      type="button"
+                      className="segment"
+                      aria-pressed={active}
+                      onClick={() => switchPersona(m.sub)}
+                    >
+                      {m.isHost
+                        ? `Host · ${m.displayName}${m.city ? ` (${m.city})` : ""}`
+                        : `${m.displayName}${m.city ? ` · ${m.city}` : ""}`}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ) : null}
 
           {exchange.status === "OPEN" && exchange.isHost && activeView !== "host" ? (
-            <div
-              className="banner banner-pine"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 12,
-                alignItems: "center",
-                flexWrap: "wrap",
-              }}
-            >
+            <div className="next-step">
               <span>
                 <strong>Next step:</strong>{" "}
                 {exchange.analysis?.feasible === false
-                  ? "current rules make a draw impossible — adjust them in Setup & Math."
+                  ? "current rules make a draw impossible — adjust them in Setup & math."
                   : "review rules if you like, then lock the roster and draw. Rules lock after drawing."}
               </span>
               {exchange.analysis?.feasible === false ? (
                 activeView !== "setup" ? (
                   <button
-                    className="btn btn-sm btn-amber"
+                    className="btn btn-sm"
                     onClick={() => navigate(`${baseRoute}/setup`)}
                   >
                     Fix rules in Setup
                   </button>
                 ) : null
               ) : (
-                <button className="btn btn-amber" onClick={quickDraw} disabled={quickBusy}>
+                <button className="btn btn-primary" onClick={quickDraw} disabled={quickBusy}>
                   {quickBusy ? <Spinner /> : null}
-                  {quickBusy ? "Drawing…" : "Lock & Draw"}
+                  {quickBusy ? "Drawing…" : "Lock & draw"}
                 </button>
               )}
             </div>
           ) : null}
 
           {exchange.status === "DRAWN" ? (
-            <div
-              className="banner"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 12,
-                alignItems: "center",
-                flexWrap: "wrap",
-              }}
-            >
+            <div className="next-step">
               <span>
                 <strong>Draw locked (v{exchange.drawVersion}).</strong>{" "}
                 {mode === "demo"
-                  ? "Switch persona above, then open My Match to see that person's private card."
-                  : "Open My Match to see your private card."}
+                  ? "Switch persona above, then open My match to see that person's private card."
+                  : "Open My match to see your private card."}
               </span>
               <div className="row-wrap">
                 {activeView !== "match" ? (
@@ -359,7 +317,7 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
                     className="btn btn-sm btn-primary"
                     onClick={() => navigate(`${baseRoute}/match`)}
                   >
-                    Open My Match
+                    Open my match
                   </button>
                 ) : null}
                 {exchange.isHost && activeView !== "host" ? (
@@ -367,7 +325,7 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
                     className="btn btn-sm"
                     onClick={() => navigate(`${baseRoute}/host`)}
                   >
-                    Host Control
+                    Host controls
                   </button>
                 ) : null}
               </div>
@@ -379,10 +337,10 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
           <div className="tabs">
             {(
               [
-                ["setup", "Setup & Math"],
-                ["wishlist", "My Wishlist"],
-                ["match", "My Match"],
-                ...(exchange.isHost ? [["host", "Host Control & Audit"]] : []),
+                ["setup", "Setup & math"],
+                ["wishlist", "My wishlist"],
+                ["match", "My match"],
+                ...(exchange.isHost ? [["host", "Host controls"]] : []),
               ] as [ViewName, string][]
             ).map(([key, label]) => (
               <button
