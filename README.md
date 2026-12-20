@@ -1,7 +1,7 @@
 # Secret Santa, Sorted
 
 > A multi-city, **zero-leak** Christmas gift exchange where **nobody — not even the host — can see who drew whom**.
-> Built for WeMakeDevs × AWS Winter Hacks (Bharat Builds Tour — Event 03) on AWS `ap-south-1` (Mumbai).
+> Hosted on AWS `ap-south-1` (Mumbai).
 
 **Live app:** https://main.d2n9m9y3pc6bsl.amplifyapp.com
 **Demo sandbox (no account needed):** open the live app and click **Try Demo Sandbox** (seeded 6 friends, 2024+2025 blind history, persona switcher, 2-hour DynamoDB TTL).

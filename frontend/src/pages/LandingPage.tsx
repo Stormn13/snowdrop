@@ -78,7 +78,7 @@ export default function LandingPage() {
     <div>
       <section className="landing-hero">
         <div className="hero-copy">
-          <div className="hero-eyebrow">WeMakeDevs × AWS Winter Hacks · Bharat Builds Tour</div>
+          <div className="hero-eyebrow">Zero-leak gift exchange · AWS ap-south-1</div>
           <h1 className="hero-title">Zero leaks. Even from the host.</h1>
           <p className="hero-sub">
             Secret Santa, Sorted is a zero-leak gift exchange for friend groups. Set the rules, see

@@ -1,4 +1,4 @@
-# Agent.md — Secret Santa, Sorted (WeMakeDevs × AWS Winter Hacks)
+# Agent.md — Secret Santa, Sorted
 
 > **CRITICAL STOP GATE — READ FIRST**
 > Do **NOT** start writing application code or deploying AWS resources immediately.
@@ -13,7 +13,6 @@
 
 ## 1. Mission & Hackathon Constraints
 
-- **Event:** WeMakeDevs × AWS Winter Hacks (Bharat Builds Tour — Event 03).
 - **Hard Deadline:** **Sunday, December 20, 2026, at midnight IST** (approx. 9.5 hours remaining from 2:34 PM IST). Ship lean, deployed, working software — cut stretch features before risking the deadline.
 - **Required Deliverables:**
   1. Fresh **public GitHub repository** (all commits dated within Dec 17–20, 2026).
