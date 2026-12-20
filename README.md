@@ -16,6 +16,7 @@
 - **Multi-year blind history** — archive drawn runs into a series and toggle `Exclude 2024 pairs` / `Exclude 2025 pairs` without exposing history pairings; only year + pair count are returned.
 - **Minimal-disruption dropout repair** — a 1-edge splice when possible, otherwise the shortest alternating augmenting path that never rewrites a locked **“I bought my gift”** assignment. If locks block a safe repair, nothing is written and the API returns `MANUAL_HOST_RESET_REQUIRED`.
 - **Dual modes** — Real Mode (`/v1/*`, Cognito JWT authorizer) and a judge-friendly Demo Sandbox (`/demo/*`, no auth, isolated `DEMO#<sessionId>` keys, 2-hour TTL) sharing the **same Lambda engine and DynamoDB table**.
+- **Fast, obvious controls** — clean dark-winter UI (with an optional light mode toggle), one-click persona buttons, a top “Next step: Lock & Draw” banner for hosts, and no blocking browser dialogs.
 
 ## Architecture
 

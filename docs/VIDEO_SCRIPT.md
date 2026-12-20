@@ -32,9 +32,9 @@ Goal: show the working live AWS app and **visibly show AWS in action**. Record i
 
 ## 0:50–1:35 — Draw, private match card, privacy (45s)
 
-- Open **Host Control & Audit** → click **Lock & Draw** → confirm.
+- Click the prominent **Lock & Draw** button in the “Next step” banner (or in Host Control & Audit) — it executes immediately.
 - Show **DRAW LOCKED**, drawVersion 1, and the first blind audit row: `Draw v1 · active 6 · bought 0 · edges flipped 0 · unaffected 6`.
-- Switch persona to **Meera · Mumbai** → open **My Match**:
+- Click the **Meera · Mumbai** persona button (persona buttons sit under the room header) → open **My Match**:
   - Show the route arrow `Mumbai → Rohan`, budget cap, Rohan’s wishlist (`Rajasthani block-print notebook`).
   - Say: “Meera only sees her own receiver. The host sees their own match card too — never a pairing table.”
 - Click the **I bought my gift** toggle → header updates to 1 gift bought.
@@ -42,11 +42,11 @@ Goal: show the working live AWS app and **visibly show AWS in action**. Record i
 
 ## 1:35–2:15 — Locked-edge refusal → repair → archive → audit (40s)
 
-- As Host, open **Host Control & Audit** → select **Rohan · Jaipur** → click **Mark Dropped Out → Repair** → confirm.
+- Click the **Host · Aarav (Delhi)** persona button → open **Host Control & Audit** → select **Rohan · Jaipur** → click **Mark Dropped Out → Repair** (executes immediately).
 - Because Meera already bought her gift and she is Rohan’s giver, show the red banner: **“Manual host reset required — A safe repair is blocked by locked (gift-bought) assignments. Nothing was changed.”**
 - Say: “The engine refuses to corrupt a bought gift — the conditional DynamoDB transaction protects locked edges.”
-- Switch to **Meera · Mumbai** → **My Match** → toggle **I bought my gift** off.
-- Switch back to **Host — Aarav · Delhi** → **Host Control & Audit** → drop Rohan again → confirm.
+- Click **Meera · Mumbai** → **My Match** → toggle **I bought my gift** off.
+- Click **Host · Aarav (Delhi)** → **Host Control & Audit** → drop Rohan again.
 - Show success: **“Repaired: 2 edges flipped, 3 member assignments untouched. Draw version 2.”** Roster drops to 5 members, Rohan disappears from the persona switcher.
 - Click **Archive Run** (2026) → success `Archived 5 pairs into the 2026 blind history` and chip `2026 · 5 pairs`.
 - Point at the **Blind Audit Feed**: `Archive Run`, `Dropout Repair` (edges flipped 2, unaffected 3, dropped 1), `Lock & Draw` — no names or pairs anywhere.

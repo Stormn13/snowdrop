@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import LandingPage from "./pages/LandingPage";
@@ -11,6 +11,22 @@ function Topbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const inDemo = location.pathname.startsWith("/demo");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    try {
+      return localStorage.getItem("ss_theme") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("ss_theme", theme);
+    } catch {
+      /* ignore */
+    }
+  }, [theme]);
 
   return (
     <header className="topbar">
@@ -23,6 +39,14 @@ function Topbar() {
         </Link>
         <div className="topbar-actions">
           {inDemo ? <span className="badge badge-amber">DEMO SANDBOX</span> : null}
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+            aria-label="Toggle light or dark theme"
+          >
+            {theme === "light" ? "Dark mode" : "Light mode"}
+          </button>
           {session ? (
             <>
               <Link to="/app" className="btn btn-ghost btn-sm">

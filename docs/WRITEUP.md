@@ -64,6 +64,21 @@ Secret Santa is a trust problem disguised as a party game. Organizers usually se
   - CloudWatch audit: structured records from the smoke run use whitelisted keys only and contain no sensitive markers.
 - **Browser verification (Playwright):** landing → Try Demo Sandbox → toggle 2024 exclusions (116 → 29 valid draws, −87 damage) → draw → persona switch → private match card → gift-bought toggle → locked-edge repair refusal (422 message, no mutation) → unlock → repair (2 edges flipped, 3 unaffected, draw v2) → archive (5 pairs into 2026 history, blind) → real-mode Cognito sign-in and My Rooms.
 
+## UX iteration after a simulated usability review
+
+An OpenUXSim pass on the first deployment scored 2.2/10 and surfaced three real usability faults:
+1. **“Lock & Draw” looked broken** — the action was gated behind a native `window.confirm` dialog, which automated/simulated users (and impatient humans) experienced as a no-op.
+2. **Persona switching used a native `<select>`** — clicking it looked unresponsive in simulated sessions.
+3. **The main action was buried under long rules/math content**, and several personas disliked the forced dark theme.
+
+We fixed all three and redeployed:
+- **No native dialogs anywhere**: Lock & Draw, Mark Dropped Out → Repair, and Remove/Leave execute immediately on click (with loading/success/error states).
+- **One-click persona buttons** replace the dropdown; every demo persona is visible under the room header with the active one highlighted.
+- **A “Next step” banner** at the top of the room shows the primary **Lock & Draw** button (or “Fix rules in Setup” when infeasible) without scrolling; after drawing, a banner offers **Open My Match** / **Host Control**.
+- **Collapsible math details** (rule impact and suggested rules) keep the setup page compact while the feasibility badge and valid-draw count stay visible.
+- **Optional light mode toggle** in the top bar (dark winter theme remains the default), softer body contrast, and larger base text.
+- Re-verified with Playwright (Try Demo → immediate Lock & Draw → one-click persona switch → My Match → theme toggle, zero console errors).
+
 ## Honest caveats & limitations
 
 - **Minimal disruption is not zero social inference.** If a member drops out, a 1-edge splice lets the giver assigned to them observe that they now have the dropped member’s receiver, and thus infer who the dropped member originally had. We state this in the UI and docs rather than claiming mathematically zero inference. The host and the group never see pairs, and audit data remains blind.

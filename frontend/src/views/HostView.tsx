@@ -59,9 +59,6 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
   }, [droppable, dropoutSub]);
 
   const handleDraw = async () => {
-    if (!window.confirm("Lock the roster and draw? Rules and membership will lock permanently for this run.")) {
-      return;
-    }
     setBusyAction("draw");
     setError(null);
     setSuccess(null);
@@ -94,13 +91,6 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
     const member = activeMembers.find((m) => m.sub === dropoutSub);
     if (!member) {
       setError("Pick a member to mark as dropped out.");
-      return;
-    }
-    if (
-      !window.confirm(
-        `Mark ${member.displayName} as dropped out and repair the draw?\n\nLocked (gift-bought) assignments are never disturbed.`,
-      )
-    ) {
       return;
     }
     setBusyAction("dropout");

@@ -49,6 +49,7 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const [quickBusy, setQuickBusy] = useState(false);
 
   const basePath = mode === "real" ? `/v1/exchanges/${id}` : `/demo/sessions/${id}`;
 
@@ -138,6 +139,30 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
       setError(friendlyError(err));
     }
   }, [api]);
+
+  const quickDraw = async () => {
+    if (quickBusy) return;
+    setQuickBusy(true);
+    setError(null);
+    try {
+      await api("/draw", { method: "POST" });
+      await refreshExchange();
+      navigate(`${baseRoute}/host`);
+    } catch (err) {
+      if (err instanceof ApiRequestError) {
+        const details = err.details as { bottleneck?: { message?: string } };
+        if (err.code === "IMPOSSIBLE_DRAW" && details?.bottleneck?.message) {
+          setError(`Cannot draw: ${details.bottleneck.message}`);
+        } else {
+          setError(err.message);
+        }
+      } else {
+        setError(friendlyError(err));
+      }
+    } finally {
+      setQuickBusy(false);
+    }
+  };
 
   const switchPersona = (next: string) => {
     if (next === persona) return;
@@ -236,28 +261,6 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
                 </div>
               </div>
               <div className="stack" style={{ gap: 8, alignItems: "flex-end" }}>
-                {mode === "demo" && activeMembers.length > 0 ? (
-                  <div className="row" style={{ gap: 8 }}>
-                    <span className="label" style={{ whiteSpace: "nowrap" }}>
-                      Viewing as
-                    </span>
-                    <select
-                      className="select"
-                      style={{ minWidth: 190, maxWidth: 240 }}
-                      value={persona}
-                      onChange={(e) => switchPersona(e.target.value)}
-                      aria-label="Demo persona"
-                    >
-                      {personaOptions.map((m) => (
-                        <option key={m.sub} value={m.sub}>
-                          {m.isHost
-                            ? `Host — ${m.displayName}${m.city ? ` · ${m.city}` : ""}`
-                            : `${m.displayName}${m.city ? ` · ${m.city}` : ""}`}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : null}
                 <button
                   className="btn btn-sm"
                   onClick={() => void refreshExchange()}
@@ -268,6 +271,108 @@ export default function WorkspacePage({ mode }: { mode: "real" | "demo" }) {
               </div>
             </div>
           </div>
+
+          {mode === "demo" && personaOptions.length > 0 ? (
+            <div
+              className="card-soft"
+              role="group"
+              aria-label="Demo persona switcher"
+              style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "10px 12px" }}
+            >
+              <span className="label" style={{ marginRight: 4 }}>
+                Viewing as
+              </span>
+              {personaOptions.map((m) => {
+                const active = m.sub === persona;
+                return (
+                  <button
+                    key={m.sub}
+                    type="button"
+                    className={`btn btn-sm ${active ? "btn-primary" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => switchPersona(m.sub)}
+                  >
+                    {m.isHost
+                      ? `Host · ${m.displayName}${m.city ? ` (${m.city})` : ""}`
+                      : `${m.displayName}${m.city ? ` · ${m.city}` : ""}`}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {exchange.status === "OPEN" && exchange.isHost && activeView !== "host" ? (
+            <div
+              className="banner banner-pine"
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 12,
+                alignItems: "center",
+                flexWrap: "wrap",
+              }}
+            >
+              <span>
+                <strong>Next step:</strong>{" "}
+                {exchange.analysis?.feasible === false
+                  ? "current rules make a draw impossible — adjust them in Setup & Math."
+                  : "review rules if you like, then lock the roster and draw. Rules lock after drawing."}
+              </span>
+              {exchange.analysis?.feasible === false ? (
+                activeView !== "setup" ? (
+                  <button
+                    className="btn btn-sm btn-amber"
+                    onClick={() => navigate(`${baseRoute}/setup`)}
+                  >
+                    Fix rules in Setup
+                  </button>
+                ) : null
+              ) : (
+                <button className="btn btn-amber" onClick={quickDraw} disabled={quickBusy}>
+                  {quickBusy ? <Spinner /> : null}
+                  {quickBusy ? "Drawing…" : "Lock & Draw"}
+                </button>
+              )}
+            </div>
+          ) : null}
+
+          {exchange.status === "DRAWN" ? (
+            <div
+              className="banner"
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 12,
+                alignItems: "center",
+                flexWrap: "wrap",
+              }}
+            >
+              <span>
+                <strong>Draw locked (v{exchange.drawVersion}).</strong>{" "}
+                {mode === "demo"
+                  ? "Switch persona above, then open My Match to see that person's private card."
+                  : "Open My Match to see your private card."}
+              </span>
+              <div className="row-wrap">
+                {activeView !== "match" ? (
+                  <button
+                    className="btn btn-sm btn-primary"
+                    onClick={() => navigate(`${baseRoute}/match`)}
+                  >
+                    Open My Match
+                  </button>
+                ) : null}
+                {exchange.isHost && activeView !== "host" ? (
+                  <button
+                    className="btn btn-sm"
+                    onClick={() => navigate(`${baseRoute}/host`)}
+                  >
+                    Host Control
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
 
           <ErrorBanner message={error} />
 

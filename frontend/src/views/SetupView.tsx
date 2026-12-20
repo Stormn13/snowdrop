@@ -119,9 +119,7 @@ export default function SetupView({ exchange, mode, api, onExchange, onRefresh }
     }
   };
 
-  const removeMember = async (sub: string, name: string) => {
-    const verb = sub === exchange.mySub ? "Leave this exchange?" : `Remove ${name} from the exchange?`;
-    if (!window.confirm(verb)) return;
+  const removeMember = async (sub: string) => {
     setRosterBusy(sub);
     setRuleError(null);
     try {
@@ -165,7 +163,7 @@ export default function SetupView({ exchange, mode, api, onExchange, onRefresh }
                     <button
                       className="btn btn-danger btn-sm"
                       disabled={rosterBusy === m.sub}
-                      onClick={() => removeMember(m.sub, m.displayName)}
+                      onClick={() => removeMember(m.sub)}
                     >
                       {rosterBusy === m.sub ? <Spinner /> : null} Remove
                     </button>
@@ -173,7 +171,7 @@ export default function SetupView({ exchange, mode, api, onExchange, onRefresh }
                     <button
                       className="btn btn-danger btn-sm"
                       disabled={rosterBusy === m.sub}
-                      onClick={() => removeMember(m.sub, m.displayName)}
+                      onClick={() => removeMember(m.sub)}
                     >
                       {rosterBusy === m.sub ? <Spinner /> : null} Leave
                     </button>
@@ -449,20 +447,18 @@ function MathPanel({
 
   return (
     <div className="card fade-in">
-      <div className="spread" style={{ marginBottom: 14 }}>
+      <div className="spread" style={{ marginBottom: 12 }}>
         <div>
           <div className="card-label" style={{ marginBottom: 6 }}>
-            Pre-draw math · blind outputs only
+            Pre-draw math · blind counts only
           </div>
           <div className="row-wrap">
             <FeasibilityBadge feasible={feasible} />
             <span className="chip">{countModeLabel(countMode)}</span>
-            <span className="chip">ranking: {rankingModeLabel(rankingMode)}</span>
           </div>
         </div>
-        <span className="tiny" style={{ maxWidth: 360 }}>
-          Counts and bottlenecks are computed locally in the Lambda engine. No response ever
-          contains a forced pair, selected draw, or receiver identity.
+        <span className="tiny" style={{ maxWidth: 300 }}>
+          Never includes a forced pair, selected draw, or receiver identity.
         </span>
       </div>
 
@@ -552,61 +548,87 @@ function MathPanel({
       ) : null}
 
       <div className="grid-2" style={{ alignItems: "start" }}>
-        <div className="card-soft">
-          <div className="spread" style={{ marginBottom: 6 }}>
-            <div className="card-label">Active rules ranked by damage</div>
+        <details className="card-soft">
+          <summary
+            style={{
+              cursor: "pointer",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 8,
+              fontWeight: 600,
+            }}
+          >
+            <span className="card-label">
+              Rule impact ({ruleDamage.length} active rule{ruleDamage.length === 1 ? "" : "s"})
+            </span>
             <span className="chip">{rankingModeLabel(ruleDamageMode)}</span>
-          </div>
-          {ruleDamage.length === 0 ? (
-            <div className="tiny">No active manual exclusions or year toggles yet.</div>
-          ) : (
-            ruleDamage.map((rule, idx) => (
-              <div className="list-row" key={`${rule.kind}-${rule.label}-${idx}`}>
-                <span style={{ fontSize: 13.5 }}>
-                  {rule.kind === "YEAR" ? <Badge tone="amber">YEAR</Badge> : <Badge>EXCLUDE</Badge>}{" "}
-                  {rule.label}
-                </span>
-                <span className="tiny">
-                  {rule.lostDraws !== null ? `−${formatNumber(rule.lostDraws)} draws` : "—"}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
-
-        <div className="card-soft">
-          <div className="spread" style={{ marginBottom: 6 }}>
-            <div className="card-label">Suggested rules (un-added pairs)</div>
-            <span className="chip">{rankingModeLabel(rankingMode)}</span>
-          </div>
-          {candidateRules.length === 0 ? (
-            <div className="tiny">No candidate exclusions available (roster too small or all pairs blocked).</div>
-          ) : (
-            candidateRules.map((cand) => (
-              <div className="list-row" key={`${cand.fromSub}->${cand.toSub}`}>
-                <span style={{ fontSize: 13.5 }}>
-                  {cand.fromName} → {cand.toName}
-                </span>
-                <div className="row" style={{ gap: 8 }}>
-                  <span className="tiny">
-                    {cand.lostDraws !== null
-                      ? `−${formatNumber(cand.lostDraws)} draws`
-                      : cand.structuralScore !== undefined
-                        ? `proxy score ${cand.structuralScore}`
-                        : "—"}
+          </summary>
+          <div style={{ marginTop: 8 }}>
+            {ruleDamage.length === 0 ? (
+              <div className="tiny">No active manual exclusions or year toggles yet.</div>
+            ) : (
+              ruleDamage.map((rule, idx) => (
+                <div className="list-row" key={`${rule.kind}-${rule.label}-${idx}`}>
+                  <span style={{ fontSize: 13.5 }}>
+                    {rule.kind === "YEAR" ? <Badge tone="amber">YEAR</Badge> : <Badge>EXCLUDE</Badge>}{" "}
+                    {rule.label}
                   </span>
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    disabled={ruleBusy}
-                    onClick={() => onAddCandidate(cand.fromSub, cand.toSub)}
-                  >
-                    + Add rule
-                  </button>
+                  <span className="tiny">
+                    {rule.lostDraws !== null ? `−${formatNumber(rule.lostDraws)} draws` : "—"}
+                  </span>
                 </div>
-              </div>
-            ))
-          )}
-        </div>
+              ))
+            )}
+          </div>
+        </details>
+
+        <details className="card-soft">
+          <summary
+            style={{
+              cursor: "pointer",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 8,
+              fontWeight: 600,
+            }}
+          >
+            <span className="card-label">
+              Suggested rules ({candidateRules.length} top pair{candidateRules.length === 1 ? "" : "s"})
+            </span>
+            <span className="chip">{rankingModeLabel(rankingMode)}</span>
+          </summary>
+          <div style={{ marginTop: 8 }}>
+            {candidateRules.length === 0 ? (
+              <div className="tiny">No candidate exclusions available (roster too small or all pairs blocked).</div>
+            ) : (
+              candidateRules.map((cand) => (
+                <div className="list-row" key={`${cand.fromSub}->${cand.toSub}`}>
+                  <span style={{ fontSize: 13.5 }}>
+                    {cand.fromName} → {cand.toName}
+                  </span>
+                  <div className="row" style={{ gap: 8 }}>
+                    <span className="tiny">
+                      {cand.lostDraws !== null
+                        ? `−${formatNumber(cand.lostDraws)} draws`
+                        : cand.structuralScore !== undefined
+                          ? `proxy score ${cand.structuralScore}`
+                          : "—"}
+                    </span>
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      disabled={ruleBusy}
+                      onClick={() => onAddCandidate(cand.fromSub, cand.toSub)}
+                    >
+                      + Add rule
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </details>
       </div>
     </div>
   );

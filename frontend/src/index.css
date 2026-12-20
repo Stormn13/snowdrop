@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #070b12;
-  --bg-soft: #0c1422;
-  --panel: #111b2e;
-  --panel-2: #16233b;
-  --panel-3: #1c2c47;
-  --line: rgba(148, 163, 184, 0.16);
-  --line-strong: rgba(148, 163, 184, 0.28);
-  --text: #e7eef9;
-  --muted: #93a4bd;
-  --muted-2: #71839d;
+  --bg: #09101d;
+  --bg-soft: #0e1728;
+  --panel: #121e33;
+  --panel-2: #182741;
+  --panel-3: #1f304e;
+  --line: rgba(148, 163, 184, 0.18);
+  --line-strong: rgba(148, 163, 184, 0.3);
+  --text: #e9eff8;
+  --muted: #9fb0c8;
+  --muted-2: #7e90aa;
   --pine: #2f8f74;
   --pine-bright: #5ac7a4;
   --pine-deep: #1d5f4e;
@@ -43,7 +43,7 @@ body {
   background-attachment: fixed;
   color: var(--text);
   font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -719,4 +719,167 @@ textarea {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* ---------------------------------------------------------------- optional light theme */
+html[data-theme="light"] {
+  --bg: #f2f5fa;
+  --bg-soft: #e8eef7;
+  --panel: #ffffff;
+  --panel-2: #f6f8fc;
+  --panel-3: #eaf0f8;
+  --line: rgba(15, 23, 42, 0.12);
+  --line-strong: rgba(15, 23, 42, 0.24);
+  --text: #0f172a;
+  --muted: #4b5b73;
+  --muted-2: #64748b;
+  --pine: #1c7a63;
+  --pine-bright: #0f6b55;
+  --pine-deep: #0b5544;
+  --amber: #9a6410;
+  --amber-bright: #7c4f08;
+  --amber-deep: #b8862d;
+  --danger: #b42318;
+  --danger-deep: #7a1c14;
+  --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] body {
+  background-image:
+    radial-gradient(900px 500px at 12% -10%, rgba(15, 107, 85, 0.1), transparent 60%),
+    radial-gradient(800px 460px at 95% 5%, rgba(154, 100, 16, 0.08), transparent 55%);
+}
+
+html[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+html[data-theme="light"] .card {
+  background: #ffffff;
+}
+
+html[data-theme="light"] .card-soft,
+html[data-theme="light"] .toggle-row,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .banner {
+  background: #f7f9fc;
+}
+
+html[data-theme="light"] .promise-card,
+html[data-theme="light"] .match-card {
+  background: #ffffff;
+}
+
+html[data-theme="light"] .btn {
+  background: #ffffff;
+}
+
+html[data-theme="light"] .btn:hover:not(:disabled) {
+  background: #eff4fa;
+}
+
+html[data-theme="light"] .btn-primary {
+  background: linear-gradient(160deg, #1f8a70, #0f6b55);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+html[data-theme="light"] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(160deg, #249a7d, #127560);
+  border-color: transparent;
+}
+
+html[data-theme="light"] .btn-amber {
+  background: linear-gradient(160deg, #e7bd68, #b47a15);
+  color: #221603;
+  border-color: transparent;
+}
+
+html[data-theme="light"] .btn-danger {
+  background: #fef2f2;
+  color: #b42318;
+  border-color: rgba(180, 35, 24, 0.35);
+}
+
+html[data-theme="light"] .btn-ghost {
+  background: transparent;
+}
+
+html[data-theme="light"] .badge,
+html[data-theme="light"] .chip {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .badge-pine {
+  color: #0f6b55;
+  border-color: rgba(15, 107, 85, 0.32);
+  background: rgba(15, 107, 85, 0.1);
+}
+
+html[data-theme="light"] .badge-amber {
+  color: #7c4f08;
+  border-color: rgba(154, 100, 16, 0.32);
+  background: rgba(154, 100, 16, 0.1);
+}
+
+html[data-theme="light"] .badge-danger {
+  color: #b42318;
+  border-color: rgba(180, 35, 24, 0.35);
+  background: rgba(180, 35, 24, 0.08);
+}
+
+html[data-theme="light"] .input,
+html[data-theme="light"] .select,
+html[data-theme="light"] .textarea {
+  background: #ffffff;
+  color: var(--text);
+}
+
+html[data-theme="light"] .select option {
+  background: #ffffff;
+  color: var(--text);
+}
+
+html[data-theme="light"] .tabs {
+  background: #e9eff7;
+}
+
+html[data-theme="light"] .tab-active {
+  background: rgba(15, 107, 85, 0.14);
+  color: #0f6b55;
+  border-color: rgba(15, 107, 85, 0.3);
+}
+
+html[data-theme="light"] .banner-danger {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: rgba(180, 35, 24, 0.32);
+}
+
+html[data-theme="light"] .banner-amber {
+  background: #fffbeb;
+  color: #854d0e;
+  border-color: rgba(154, 100, 16, 0.32);
+}
+
+html[data-theme="light"] .banner-pine {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: rgba(15, 107, 85, 0.3);
+}
+
+html[data-theme="light"] .switch {
+  background: rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="light"] .switch::after {
+  background: #ffffff;
+}
+
+html[data-theme="light"] .switch[data-on="true"] {
+  background: rgba(15, 107, 85, 0.45);
+}
+
+html[data-theme="light"] .switch[data-on="true"]::after {
+  background: #ffffff;
 }
