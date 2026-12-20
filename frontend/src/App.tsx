@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import { apiFetch, friendlyError } from "./lib/api";
+import type { DemoSessionResponse } from "./lib/types";
+import { ErrorBanner, LoadingBlock } from "./components/ui";
 import LandingPage from "./pages/LandingPage";
 import AuthPage from "./pages/AuthPage";
 import MyRoomsPage from "./pages/MyRoomsPage";
@@ -104,6 +107,47 @@ function JoinPage() {
   return <MyRoomsPage initialJoinId={exchangeId || ""} />;
 }
 
+function DemoEntry() {
+  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setError(null);
+    apiFetch<DemoSessionResponse>("/demo/sessions", { method: "POST", body: {} })
+      .then((data) => {
+        if (!cancelled) navigate(`/demo/${data.sessionId}/setup`, { replace: true });
+      })
+      .catch((err) => {
+        if (!cancelled) setError(friendlyError(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, attempt]);
+
+  return (
+    <div className="page" style={{ maxWidth: 480, margin: "0 auto" }}>
+      {error ? (
+        <div className="stack">
+          <ErrorBanner message={`Could not start a sandbox session. ${error}`} />
+          <div className="row-wrap">
+            <button className="btn btn-primary" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </button>
+            <Link to="/" className="btn">
+              ← Home
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <LoadingBlock label="Starting a fresh sandbox…" />
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
@@ -137,6 +181,7 @@ export default function App() {
                 </Protected>
               }
             />
+            <Route path="/demo" element={<DemoEntry />} />
             <Route path="/demo/:sessionId/:view?" element={<WorkspacePage mode="demo" />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

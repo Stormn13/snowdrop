@@ -4,7 +4,7 @@
 > Hosted on AWS `ap-south-1` (Mumbai).
 
 **Live app:** https://main.d2n9m9y3pc6bsl.amplifyapp.com
-**Demo sandbox (no account needed):** open the live app and click **Try Demo Sandbox** (seeded 6 friends, 2024+2025 blind history, persona switcher, 2-hour DynamoDB TTL).
+**Demo sandbox (no account needed):** open the live app and click **Try Demo Sandbox** (seeded 6 friends, 2024+2025 blind history, persona switcher, marked for auto-expiry via 2-hour DynamoDB TTL — DynamoDB deletes expired items asynchronously).
 
 ---
 
@@ -15,7 +15,7 @@
 - **Private match-only wishlists** — wishlists, city, shipping notes and address lines are visible only to the one friend who drew that person (or the member themselves).
 - **Multi-year blind history** — archive drawn runs into a series and toggle `Exclude 2024 pairs` / `Exclude 2025 pairs` without exposing history pairings; only year + pair count are returned.
 - **Minimal-disruption dropout repair** — a 1-edge splice when possible, otherwise the shortest alternating augmenting path that never rewrites a locked **“I bought my gift”** assignment. If locks block a safe repair, nothing is written and the API returns `MANUAL_HOST_RESET_REQUIRED`.
-- **Dual modes** — Real Mode (`/v1/*`, Cognito JWT authorizer) and a judge-friendly Demo Sandbox (`/demo/*`, no auth, isolated `DEMO#<sessionId>` keys, 2-hour TTL) sharing the **same Lambda engine and DynamoDB table**.
+- **Dual modes** — Real Mode (`/v1/*`, Cognito JWT authorizer) and a judge-friendly Demo Sandbox (`/demo/*`, no auth, isolated `DEMO#<sessionId>` keys, marked for auto-expiry via 2-hour DynamoDB TTL — DynamoDB deletes expired items asynchronously) sharing the **same Lambda engine and DynamoDB table**.
 - **Fast, obvious controls** — clean dark-winter UI (with an optional light mode toggle), one-click persona buttons, a top “Next step: Lock & Draw” banner for hosts, and no blocking browser dialogs.
 
 ## Architecture
@@ -63,7 +63,7 @@ backend/
   src/engine/            Pure matching engine (no AWS imports)
   src/handlers/          Lambda router, repository, workspace ops, demo seeding
   src/seed/              Demo sandbox seed data
-  tests/                 59 pytest tests incl. brute-force cross-checks & fuzz
+  tests/                 61 pytest tests incl. brute-force cross-checks & fuzz
 infra/                   AWS CDK v2 (TypeScript) stack
 frontend/                React + Vite + TypeScript + Tailwind v4 SPA
 scripts/
@@ -121,9 +121,16 @@ Full route contract and DynamoDB schema: [`docs/DESIGN.md`](docs/DESIGN.md).
 - Real-mode caller identity is read **only** from the verified API Gateway JWT claims (`sub`), never from body/query/path.
 - The host has no peek route; host views, audit events, archive responses and error payloads carry blind counts only.
 - Structured logger hardcodes a field whitelist; request bodies, subs, names, wishlists, shipping notes and receiver ids are never logged.
-- Demo handlers only ever touch `DEMO#<sessionId>` / `DEMO_SERIES#<sessionId>` partitions; `EX#`/`SERIES#` identifiers are rejected with `403 DEMO_SCOPE_VIOLATION`, and every demo item has a 2-hour TTL.
+- Demo handlers only ever touch `DEMO#<sessionId>` / `DEMO_SERIES#<sessionId>` partitions; `EX#`/`SERIES#` identifiers are rejected with `403 DEMO_SCOPE_VIOLATION`, and every demo item is marked for auto-expiry via 2-hour DynamoDB TTL (DynamoDB deletes expired items asynchronously).
 - No secrets are committed: Cognito test passwords are printed once by the seed script; `.env*`, `infra/outputs.json`, build artifacts and caches are gitignored.
 
 ## Honest limitations
 
-See [`docs/WRITEUP.md`](docs/WRITEUP.md) for the full caveats, including: minimal-disruption repair is **not** zero social inference for an individual (a 1-edge splice can let a giver infer who the dropped member had), 2-cycle counting is exact only up to 8 members, draw counting falls back to structural metrics above 14 members, the host cannot leave or drop themselves, and the demo sandbox is ephemeral (2-hour TTL).
+See [`docs/WRITEUP.md`](docs/WRITEUP.md) for the full caveats, including: minimal-disruption repair is **not** zero social inference for an individual (a 1-edge splice can let a giver infer who the dropped member had), 2-cycle counting is exact only up to 8 members, draw counting falls back to structural metrics above 14 members, the host cannot leave or drop themselves, and the demo sandbox is ephemeral (marked for auto-expiry via 2-hour DynamoDB TTL; DynamoDB deletes expired items asynchronously).
+
+## AI Tools Used
+
+- **Command Code** — agentic coding assistant used for the full build: Phase 0 design documents, pure Python matching engine, backend Lambda handlers and tests, AWS CDK infrastructure, the React/Vite/Tailwind frontend, deployment/smoke scripts, live AWS deployment actions, browser verification, README and write-up.
+- **Gemini** — used for planning, design review, and the QA/audit prompt.
+
+No other AI coding tools were used. The human operator installed/authenticated AWS CLI via `aws login`, approved the design and provided the AWS account and GitHub account.

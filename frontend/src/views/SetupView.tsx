@@ -464,13 +464,13 @@ function MathPanel({
       {feasible === false && bottleneck ? (
         <div className="banner banner-danger" style={{ marginBottom: 14 }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>No valid draw exists</div>
-          <div>{bottleneck.message}</div>
           {bottleneck.violatingGivers !== null && bottleneck.availableRecipients !== null ? (
-            <div className="tiny" style={{ color: "inherit", marginTop: 4 }}>
-              Blind Hall bottleneck: {bottleneck.violatingGivers} givers share only{" "}
-              {bottleneck.availableRecipients} allowed recipient{bottleneck.availableRecipients === 1 ? "" : "s"}.
+            <div>
+              <strong>Blind bottleneck:</strong> {bottleneck.message}
             </div>
-          ) : null}
+          ) : (
+            <div>{bottleneck.message}</div>
+          )}
           {restorableBy.length > 0 ? (
             <div style={{ marginTop: 10 }}>
               <div className="tiny" style={{ color: "inherit", fontWeight: 700 }}>
@@ -536,8 +536,8 @@ function MathPanel({
       ) : null}
       {upperBound ? (
         <div className="banner banner-amber" style={{ marginBottom: 14 }}>
-          Upper bound: with “No mutual swaps” enabled, Ryser counts all valid bijections before the
-          2-cycle filter. Exact constrained counting applies up to 8 members.
+          Upper bound: with “No mutual swaps” enabled, this counts all valid draws before the
+          mutual-swap filter. Exact counting with the mutual-swap filter applies up to 8 members.
         </div>
       ) : null}
       {decompositionMode === "UNCONSTRAINED_2CYCLES" ? (

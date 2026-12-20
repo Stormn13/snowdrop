@@ -125,7 +125,7 @@ export function formatInr(value: number | null | undefined): string {
 export function countModeLabel(mode: string | undefined): string {
   switch (mode) {
     case "EXACT_RYSER":
-      return "Exact count (Ryser)";
+      return "Exact count";
     case "EXACT_BACKTRACK_2CYCLE":
       return "Exact count (2-cycle constrained)";
     case "UPPER_BOUND_RYSER_2CYCLE":

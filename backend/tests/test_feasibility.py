@@ -16,7 +16,31 @@ def test_hall_bottleneck_returns_blind_counts():
     assert bottleneck is not None
     assert bottleneck.violating_givers == 2
     assert bottleneck.available_recipients == 1
-    assert "2 givers share only 1 allowed recipients" == bottleneck.message
+    assert "2 givers share only 1 allowed recipient" == bottleneck.message
+
+
+def test_hall_bottleneck_singular_giver_and_plural_recipients():
+    subs = ["a", "b", "c"]
+    forbidden = {("a", "b"), ("a", "c")}
+    bottleneck = hall_bottleneck(subs, forbidden)
+    assert bottleneck is not None
+    assert bottleneck.violating_givers == 1
+    assert bottleneck.available_recipients == 0
+    assert "1 giver shares only 0 allowed recipients" == bottleneck.message
+
+
+def test_hall_bottleneck_singular_giver_and_singular_recipient():
+    subs = ["a", "b", "c", "d"]
+    forbidden = {
+        ("a", "b"), ("a", "c"),
+        ("b", "a"), ("b", "c"),
+        ("c", "a"), ("c", "b"),
+    }
+    bottleneck = hall_bottleneck(subs, forbidden)
+    assert bottleneck is not None
+    assert bottleneck.violating_givers == 3
+    assert bottleneck.available_recipients == 1
+    assert "3 givers share only 1 allowed recipient" == bottleneck.message
 
 
 def test_analysis_exact_modes_and_rule_damage():

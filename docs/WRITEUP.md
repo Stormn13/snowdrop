@@ -14,7 +14,7 @@ Secret Santa is a trust problem disguised as a party game. Organizers usually se
 
 - A **React + TypeScript + Tailwind** SPA hosted on **AWS Amplify Hosting**, with two modes:
   - **Real Mode** (`/v1/*`): Cognito email sign-up/sign-in, JWT-authorised API, persistent exchanges, multi-year series history, “My Rooms”.
-  - **Demo Sandbox** (`/demo/*`): no sign-up, seeded with 6 friends across Delhi, Mumbai, Bengaluru, Pune, Jaipur and Hyderabad, mutual exclusions, 2024 + 2025 blind archives, sample wishlists, a persona switcher, and a persistent `SANDBOX DEMO — Not for real Secret Santa runs` banner. Runs the **exact same Lambda engine and DynamoDB table** as Real Mode, isolated in `DEMO#<sessionId>` keys with a 2-hour DynamoDB TTL.
+  - **Demo Sandbox** (`/demo/*`): no sign-up, seeded with 6 friends across Delhi, Mumbai, Bengaluru, Pune, Jaipur and Hyderabad, mutual exclusions, 2024 + 2025 blind archives, sample wishlists, a persona switcher, and a persistent `SANDBOX DEMO — Not for real Secret Santa runs` banner. Runs the **exact same Lambda engine and DynamoDB table** as Real Mode, isolated in `DEMO#<sessionId>` keys and marked for auto-expiry via 2-hour DynamoDB TTL (DynamoDB deletes expired items asynchronously).
 - A **pure Python matching engine** (`backend/src/engine/`, zero AWS imports):
   - Randomized Kuhn perfect matching + 2-switch refinement.
   - `banTwoCycles` via bounded randomized MRV backtracking; proven infeasible vs honest `SEARCH_LIMIT`.
@@ -49,7 +49,7 @@ Secret Santa is a trust problem disguised as a party game. Organizers usually se
 
 ## Verification we ran
 
-- **59 pytest tests** (engine + handlers + privacy + demo isolation), including:
+- **61 pytest tests** (engine + handlers + privacy + demo isolation), including:
   - Ryser permanent vs brute-force permutation counts for `n ≤ 7` (including derangements `!n`).
   - Dulmage–Mendelsohn forced/dead edge counts vs brute-force enumeration of all matchings for `n ≤ 7`.
   - Hall bottleneck counts vs brute force.
@@ -92,11 +92,13 @@ A second visual pass moved the UI to a restrained, Apple-inspired system: neutra
 - **Host cannot leave or be dropped** (`403 HOST_CANNOT_LEAVE` / `HOST_CANNOT_BE_DROPPED`) so every exchange keeps a host; the host still participates blindly and has their own assignment row.
 - **Multi-year series linking is by `seriesId`** (optional at exchange creation; defaults to the exchange’s own id). Anyone who knows a `seriesId` can link a new exchange to it; series history rows are never returned as pairs, only year + pair count, and are used server-side to build year exclusions.
 - **Auth choices.** The SPA talks directly to the Cognito IDP JSON API with `USER_PASSWORD_AUTH` (TLS) + refresh tokens stored in `sessionStorage` to avoid Amplify JS bundle/polyfill weight. This trades SRP’s client-side password proof for a simple zero-dependency client; acceptable for the hackathon and easy to swap. Real sign-up uses Cognito email verification; the seeded test accounts were admin-confirmed by script (temporary passwords printed once and not committed).
-- **Demo sandbox is ephemeral** (2-hour TTL) and reset by creating a new session; the host persona is `Host — Aarav · Delhi`. It is clearly marked `SANDBOX DEMO — Not for real Secret Santa runs`.
+- **Demo sandbox is ephemeral** — every demo item is marked for auto-expiry via 2-hour DynamoDB TTL (DynamoDB deletes expired items asynchronously), and a new session resets it; the host persona is `Host — Aarav · Delhi`. It is clearly marked `SANDBOX DEMO — Not for real Secret Santa runs`.
 - **Operational scope.** Single region (`ap-south-1`), single stack, CloudWatch 7-day retention, stage throttling 20 rps / 40 burst, no VPC, no reserved/provisioned concurrency, no payments/UPI, no shipping integrations, no LLM chatbot. Smoke tests left several `Smoke Exchange` rooms under the seeded `santa.host@example.com` account; they are harmless test artifacts.
 - **Windows deploy nuance.** PowerShell 5.1 `Compress-Archive` writes backslash zip entries (which Amplify treats as flat filenames), so `deploy-frontend.ps1` builds the zip with explicit forward-slash entries via .NET.
 
 ## AI coding tools used
 
 - **Command Code** — agentic coding assistant used for the full build: Phase 0 design documents, pure Python matching engine, backend Lambda handlers and tests, AWS CDK infrastructure, the React/Vite/Tailwind frontend, deployment/smoke scripts, live AWS deployment actions, browser verification, README and this write-up.
-- **No other AI coding tools** were used to produce this repository. The human operator installed/authenticated AWS CLI via `aws login`, approved the design and provided the AWS account and GitHub account.
+- **Gemini** — used for planning, design review, and the QA/audit prompt.
+
+No other AI coding tools were used. The human operator installed/authenticated AWS CLI via `aws login`, approved the design and provided the AWS account and GitHub account.

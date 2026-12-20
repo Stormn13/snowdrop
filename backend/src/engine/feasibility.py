@@ -60,10 +60,16 @@ def hall_bottleneck(
                 queue.append(g2)
     violating = len(visited_l)
     available = len(visited_r)
+    giver_word = "giver" if violating == 1 else "givers"
+    share_word = "shares" if violating == 1 else "share"
+    recipient_word = "recipient" if available == 1 else "recipients"
     return Bottleneck(
         violating_givers=violating,
         available_recipients=available,
-        message=f"{violating} givers share only {available} allowed recipients",
+        message=(
+            f"{violating} {giver_word} {share_word} only "
+            f"{available} allowed {recipient_word}"
+        ),
     )
 
 

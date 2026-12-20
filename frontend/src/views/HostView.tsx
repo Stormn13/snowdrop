@@ -115,9 +115,9 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
       if (err instanceof ApiRequestError && err.code === "MANUAL_HOST_RESET_REQUIRED") {
         const details = err.details as { lockedEdgesBlocking?: boolean; reason?: string };
         setError(
-          `Manual host reset required — ${err.message}${
-            details?.lockedEdgesBlocking ? " Locked (gift-bought) assignments are blocking the repair." : ""
-          } Nothing was changed.`,
+          details?.lockedEdgesBlocking
+            ? "Nothing was changed. A safe repair is blocked by assignments already marked “I bought my gift” — turn off that lock for the affected giver and try again."
+            : `Nothing was changed. ${err.message}`,
         );
       } else {
         setError(friendlyError(err));
@@ -196,13 +196,13 @@ export default function HostView({ exchange, api, onRefresh, onOpenSetup }: Host
                 </div>
               ) : feasible === null ? (
                 <div className="banner banner-amber">
-                  Feasibility is undetermined within the bounded 2-cycle search. The draw will try
-                  the same search; if it cannot finish you’ll get a search-limit error instead of a
-                  false result.
+                  Feasibility is undetermined within the bounded mutual-swap filter search. The
+                  draw will try the same search; if it cannot finish you’ll get a search-limit error
+                  instead of a false result.
                 </div>
               ) : (
                 <div className="tiny">
-                  Commits a valid bijection and a blind audit row in one conditional DynamoDB
+                  Commits a valid draw and a blind audit row in one conditional DynamoDB
                   transaction. Rules lock after drawing.
                 </div>
               )}

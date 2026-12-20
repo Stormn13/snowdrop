@@ -11,7 +11,7 @@ const PROMISES = [
   },
   {
     title: "Pre-draw math you can trust",
-    body: "Counts valid draws, reports impossible rules with a blind Hall bottleneck, and ranks which rule removes the most pairings — without ever naming a forced pair.",
+    body: "Counts valid draws, reports impossible rules with a blind bottleneck, and ranks which rule removes the most pairings — without ever naming a forced pair.",
   },
   {
     title: "Private, match-only wishlists",
