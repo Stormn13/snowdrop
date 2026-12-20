@@ -79,6 +79,10 @@ We fixed all three and redeployed:
 - **Optional light mode toggle** in the top bar (dark winter theme remains the default), softer body contrast, and larger base text.
 - Re-verified with Playwright (Try Demo → immediate Lock & Draw → one-click persona switch → My Match → theme toggle, zero console errors).
 
+## Final design pass
+
+A second visual pass moved the UI to a restrained, Apple-inspired system: neutral ramps with a single pine accent, quiet hairlines and no decorative shadows. The landing page was rebuilt around a live match-card preview, the AWS stack, the five privacy guarantees and a three-step flow; the workspace got a reflowed room header with inline meta, a segmented persona control, and a compact next-step banner. Verified in Playwright against both the dev server and the live Amplify URL (year toggle 116 → 29, Lock & draw, persona switch, private match card, gift-bought toggle, light mode, dropout repair flipping 2 edges with 3 untouched, blind archive of 5 pairs) with zero console errors; the live smoke suite re-ran green (94 demo checks, 0 failures) with the DynamoDB TTL/key and CloudWatch zero-leak audits passing.
+
 ## Honest caveats & limitations
 
 - **Minimal disruption is not zero social inference.** If a member drops out, a 1-edge splice lets the giver assigned to them observe that they now have the dropped member’s receiver, and thus infer who the dropped member originally had. We state this in the UI and docs rather than claiming mathematically zero inference. The host and the group never see pairs, and audit data remains blind.

@@ -73,11 +73,19 @@ Plan & time boxes: `docs/PLAN.md` · Design: `docs/DESIGN.md` · AWS setup: `doc
 - [ ] Record demo video (< 3 min, visibly show AWS) and upload public/unlisted
 - [ ] Add video URL to `README.md` and `docs/WRITEUP.md` (or submission form)
 
-## Phase 7 — Final Verification & Submission — PENDING USER
+## Design pass — DONE
 
-- [ ] Re-run live smoke (`scripts/smoke.ps1` with seeded creds) after any final change
-- [ ] Fresh incognito check of live URL + Try Demo Sandbox
-- [ ] Confirm repo public; secret scan clean
+- [x] "Unslop" visual pass committed (`1d2698a`): neutral ramps, single pine accent, quiet hairlines, no decorative shadows
+- [x] Rebuilt `LandingPage` (hero with match-card preview, AWS stack, privacy guarantees, steps, CTA)
+- [x] Reflowed workspace: room header + meta row, segmented persona control, next-step banner, compact match/host cards
+- [x] Verified in browser (Playwright, dev server + live URL): year toggle 116→29, Lock & draw, persona switch, match card, bought toggle, light mode, dropout repair (2 flipped / 3 untouched / v2), archive (5 pairs blind); zero console errors
+- [x] `npm run build` green, `pytest` 59 passed, deployed to Amplify (job 7 SUCCEED), pushed to `main`
+
+## Phase 7 — Final Verification & Submission — PARTIAL
+
+- [x] Re-run live smoke (`scripts/smoke.ps1`) after design pass — 94 demo checks, 0 failures; DynamoDB TTL/key audit PASS; CloudWatch zero-leak audit PASS
+- [x] Fresh browser check of live URL + Try Demo Sandbox (landing renders new hero, demo seeds to `/demo/.../setup`, zero console errors)
+- [x] Confirm repo public: https://github.com/Stormn13/secret-santa-sorted (visibility PUBLIC)
 - [ ] Record + upload video; add link to README/write-up
 - [ ] Submit repo URL, live AWS URL, video URL, write-up (well before midnight IST)
 - [ ] Optional (ask before any destructive action): clear smoke-test `Smoke Exchange` rooms under `santa.host@example.com`
