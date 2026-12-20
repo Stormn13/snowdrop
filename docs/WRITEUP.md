@@ -1,6 +1,7 @@
 # Secret Santa, Sorted — Project Write-Up
 
 **Live app:** https://main.d2n9m9y3pc6bsl.amplifyapp.com
+**Demo video (under 3 min):** _[paste YouTube URL here once recorded]_
 **Repo:** https://github.com/Stormn13/secret-santa-sorted
 **Region:** AWS `ap-south-1` (Mumbai)
 

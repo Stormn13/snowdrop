@@ -4,6 +4,7 @@
 > Hosted on AWS `ap-south-1` (Mumbai).
 
 **Live app:** https://main.d2n9m9y3pc6bsl.amplifyapp.com
+**Demo video (under 3 min):** _[paste YouTube URL here once recorded]_
 **Demo sandbox (no account needed):** open the live app and click **Try Demo Sandbox** (seeded 6 friends, 2024+2025 blind history, persona switcher, marked for auto-expiry via 2-hour DynamoDB TTL — DynamoDB deletes expired items asynchronously).
 
 ---
