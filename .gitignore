@@ -31,3 +31,6 @@ Thumbs.db
 infra/outputs.json
 infra/*.local.json
 scratch/
+
+# Local agent/IDE settings
+.commandcode/
